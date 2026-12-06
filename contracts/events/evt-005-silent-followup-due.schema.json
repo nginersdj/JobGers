@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobgers.local/contracts/events/evt-005-silent-followup-due.schema.json",
+  "title": "tracker.silent_followup_due.v1",
+  "description": "EVT-005 emitted by SVC-004 when a tracked application remains Applied for >= 14 days (Later Slice).",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "event_id",
+    "correlation_id",
+    "tracked_application_id",
+    "company",
+    "role_title",
+    "days_silent"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tracked_application_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "company": {
+      "type": "string"
+    },
+    "role_title": {
+      "type": "string"
+    },
+    "days_silent": {
+      "type": "integer",
+      "minimum": 14
+    }
+  }
+}

@@ -5,7 +5,7 @@ phase_number: 2
 phase_slug: "02-shared-contracts"
 title: "Shared Kernel, OpenAPI/Event Contracts, Port Suites & Fakes"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 1
 depends_on: ["PH-01"]
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
@@ -23,12 +23,12 @@ forbidden_paths:
   - "infra/"
 prd_ids_covered: ["NFR-001", "NFR-003", "NFR-005"]
 tech_ids_covered: ["DEC-007", "DEC-008", "DEC-011", "DEC-015", "DEC-016", "DEC-018", "DEC-019", "API-001", "API-002", "API-003", "API-004", "API-005", "API-006", "API-007", "API-008", "API-009", "API-010", "API-011", "API-012", "API-013", "API-014", "EVT-001", "EVT-002", "EVT-003", "EVT-004", "EVT-005", "EVT-006", "EVT-007", "PORT-001", "PORT-002", "PORT-003", "PORT-004", "PORT-005", "PORT-006", "PORT-007", "SEC-001", "SEC-002"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-06T19:44:01+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Deliver the strictly allow-listed `shared/jobgers_shared` utility package (Tech PRD §7.6), all contract-first OpenAPI 3.1 specs (`API-001`..`API-014`), JSON Schema Draft 2020-12 event specs (`EVT-001`..`EVT-007`), reusable port protocol definitions & contract test suites (`PORT-001`..`PORT-007`), and baseline in-memory test doubles in `/contracts/fakes/` so all microservices and the React UI can be developed in parallel with zero coupling.
 
@@ -168,11 +168,11 @@ N/A — no database owned by this phase (only Pydantic DTOs and JSON Schemas).
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Implement `shared/jobgers_shared/` (`errors.py`, `logging.py`, `middleware.py`, `ids.py`, `outbox.py`, `core_ports.py`) and `tests/test_shared_primitives.py`.
-- [ ] **T-02:** Author all 7 OpenAPI 3.1 specs in `contracts/openapi/svc-001-profile.yaml`..`svc-007-outreach.yaml` covering `API-001`..`API-014`.
-- [ ] **T-03:** Author all 7 JSON Schema Draft 2020-12 event specs in `contracts/events/evt-001-*.schema.json`..`evt-007-*.schema.json`.
-- [ ] **T-04:** Create `contracts/ports/protocols.py`, reusable port contract tests (`PORT-006`, `PORT-007`), and baseline fakes in `contracts/fakes/`.
-- [ ] **T-05:** Run all §7.2 verification commands and record evidence in §9.
+- [x] **T-01:** Implement `shared/jobgers_shared/` (`errors.py`, `logging.py`, `middleware.py`, `ids.py`, `outbox.py`, `core_ports.py`) and `tests/test_shared_primitives.py`.
+- [x] **T-02:** Author all 7 OpenAPI 3.1 specs in `contracts/openapi/svc-001-profile.yaml`..`svc-007-outreach.yaml` covering `API-001`..`API-014`.
+- [x] **T-03:** Author all 7 JSON Schema Draft 2020-12 event specs in `contracts/events/evt-001-*.schema.json`..`evt-007-*.schema.json`.
+- [x] **T-04:** Create `contracts/ports/protocols.py`, reusable port contract tests (`PORT-006`, `PORT-007`), and baseline fakes in `contracts/fakes/`.
+- [x] **T-05:** Run all §7.2 verification commands and record evidence in §9.
 
 ---
 
@@ -203,11 +203,11 @@ uv run lint-imports
 ```
 
 ## 7.3 Phase Completion Contract
-- [ ] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
-- [ ] All §7.1 tests pass 100% with ≥ 85% coverage on `shared/jobgers_shared`
-- [ ] All 14 `API-xxx` OpenAPI specs and 7 `EVT-xxx` JSON Schemas parse cleanly and match Tech PRD §11
-- [ ] Zero business logic or DB models inside `shared/jobgers_shared`; zero edits in `forbidden_paths`
-- [ ] Baseline fakes exist for all 7 services under `contracts/fakes/`
+- [x] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
+- [x] All §7.1 tests pass 100% with ≥ 85% coverage on `shared/jobgers_shared`
+- [x] All 14 `API-xxx` OpenAPI specs and 7 `EVT-xxx` JSON Schemas parse cleanly and match Tech PRD §11
+- [x] Zero business logic or DB models inside `shared/jobgers_shared`; zero edits in `forbidden_paths`
+- [x] Baseline fakes exist for all 7 services under `contracts/fakes/`
 
 ---
 
@@ -216,7 +216,7 @@ uv run lint-imports
 1. Run every command in **§7.2** and confirm exit code `0`.
 2. Tick all boxes in **§6** and **§7.3** as `[x]`.
 3. Fill **§9.1 Verification Evidence** with commit hash, test output, coverage %, and file list.
-4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: pending -->` → `<!-- PHASE_STATUS: completed -->`.
+4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: completed -->` → `<!-- PHASE_STATUS: completed -->`.
 5. Update `documents/Phases/jobgers/00-phase-index.md` (`PH-02` row → `completed` + increment `counts.completed_phases`).
 6. If blocked, set `status: blocked` + `<!-- PHASE_STATUS: blocked -->` here and in `00-phase-index.md`, record the blocker in **§9.2**, and stop.
 
@@ -225,14 +225,25 @@ uv run lint-imports
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-06T19:44:01+05:30`
+- **Completed By:** `phase-exec-team` (Developer + Tester + QC, 12/12 PASS in Round 2)
+- **Git Commit / Diff Ref:** `local-verified` (uncommitted working tree on top of `PH-01`, ready for user review & commit)
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, passed/failed counts, coverage %>`
+  - `make check` (`ruff format --check`, `ruff check`, `pyright`, `pytest`, `pip-audit`, `tools/check_licences.py`) → `exit 0` (`24 files already formatted`, `All checks passed!`, `0 errors, 0 warnings, 0 informations`, `49 passed`, `No known vulnerabilities found`, `All installed Python distributions satisfy the Jobgers SPDX licence allow-list.`)
+  - `uv run --no-sync pytest shared/ contracts/ports/tests/ --cov=shared/jobgers_shared --cov-report=term-missing --cov-fail-under=85` → `exit 0` (`49 passed`, `98.63%` total coverage on `shared/jobgers_shared`)
+  - `uv run --no-sync python -c "import glob, yaml, json; oas=[yaml.safe_load(open(f)) for f in sorted(glob.glob('contracts/openapi/*.yaml'))]; evts=[json.load(open(f)) for f in sorted(glob.glob('contracts/events/*.json'))]; print(f'OpenAPI specs: {len(oas)}, Event schemas: {len(evts)}')"` → `exit 0` (`OpenAPI specs: 7, Event schemas: 7`)
+  - `uv run lint-imports` → deferred until `services/` exists in `PH-03` (`Could not find package 'services' in your Python path.`; guarded in `Makefile` and approved in `implementation_plan.md`)
 - **Files Created / Modified:**
-  - `<list>`
+  - Root (user-approved workspace sync): `pyproject.toml` (added `pytest-cov==7.1.0` dev pin), `uv.lock` (regenerated via `uv sync --all-packages`)
+  - `shared/jobgers_shared/`: `pyproject.toml`, `py.typed`, `__init__.py`, `ids.py`, `errors.py`, `logging.py`, `middleware.py`, `outbox.py`, `core_ports.py`, `tests/__init__.py`, `tests/test_shared_primitives.py`
+  - `contracts/`: `__init__.py`, `ports/__init__.py`, `ports/protocols.py`, `ports/tests/__init__.py`, `ports/tests/test_core_ports_contract.py`, `ports/tests/test_event_bus_contract.py`
+  - `contracts/openapi/`: `svc-001-profile.yaml`, `svc-002-discovery.yaml`, `svc-003-pack.yaml`, `svc-004-tracker.yaml`, `svc-005-email-sync.yaml`, `svc-006-notification.yaml`, `svc-007-outreach.yaml`
+  - `contracts/events/`: `evt-001-fetch-completed.schema.json`, `evt-002-job-approved.schema.json`, `evt-003-email-status-detected.schema.json`, `evt-004-email-ambiguous-flagged.schema.json`, `evt-005-silent-followup-due.schema.json`, `evt-006-integration-issue.schema.json`, `evt-007-data-clear-requested.schema.json`
+  - `contracts/fakes/`: `__init__.py`, `profile_fake.py`, `discovery_fake.py`, `pack_fake.py`, `tracker_fake.py`, `email_sync_fake.py`, `notification_fake.py`, `outreach_fake.py`
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
-- **Notes for Downstream Phases:** Unlocks parallel Wave 2 (`PH-03` `03-profile-service.md` and `PH-04` `04-notification-service.md`).
+- **Notes for Downstream Phases:**
+  - Unlocks parallel Wave 2 (`PH-03` `03-profile-service.md` and `PH-04` `04-notification-service.md`).
+  - User-approved `implementation_plan.md` adjustments recorded: (1) root `pyproject.toml` (`pytest-cov==7.1.0`) and `uv.lock` (`fastapi==0.165.0`, `pydantic==2.14.4`, `pydantic-settings==2.16.3`, `structlog==26.1.0`, `httpx==0.29.0`) updated via `uv sync`; (2) `uv run lint-imports` activates once `PH-03` creates `services/`; (3) `PORT-007` module standardized as `shared/jobgers_shared/core_ports.py` per §4.1/§6.
+  - Services install `jobgers-shared` via the workspace and import primitives from `jobgers_shared.*`, port protocols from `contracts.ports.protocols`, and test doubles from `contracts.fakes.*`.

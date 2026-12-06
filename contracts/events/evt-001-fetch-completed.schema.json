@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobgers.local/contracts/events/evt-001-fetch-completed.schema.json",
+  "title": "discovery.fetch_completed.v1",
+  "description": "EVT-001 emitted by SVC-002 when a manual job discovery fetch finishes.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "event_id",
+    "correlation_id",
+    "run_id",
+    "new_unique_count",
+    "below_target_20",
+    "failed_sources"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "run_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "new_unique_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "below_target_20": {
+      "type": "boolean"
+    },
+    "failed_sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,354 @@
+openapi: "3.1.0"
+info:
+  title: Jobgers Email Sync Service (SVC-005)
+  version: "1.0.0"
+  description: Strictly read-only IMAP/Gmail email sync, status classification, and ambiguous email resolution.
+servers:
+  - url: http://127.0.0.1:8005
+    description: Local email-sync-service
+security:
+  - JobgersSession: []
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /readyz:
+    get:
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /v1/email/connection:
+    get:
+      operationId: getEmailConnection
+      summary: API-011 Get current read-only email connection configuration and status
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+      responses:
+        "200":
+          description: Current EmailConnection status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailConnection"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+    put:
+      operationId: putEmailConnection
+      summary: API-011 Configure and verify read-only email connection
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailConnectionPut"
+      responses:
+        "200":
+          description: Verified EmailConnection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailConnection"
+        "401":
+          description: EMAIL_AUTH_EXPIRED (leaves tracker untouched)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "409":
+          description: INVALID_CONNECTION_TRANSITION
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "503":
+          description: EMAIL_PROVIDER_UNREACHABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    delete:
+      operationId: deleteEmailConnection
+      summary: API-011 Disconnect read-only email connection
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+      responses:
+        "200":
+          description: Disconnected EmailConnection status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailConnection"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+  /v1/email/check:
+    post:
+      operationId: triggerEmailCheck
+      summary: API-011 Scan inbox read-only and deduplicate by RFC 822 Message-ID
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+      responses:
+        "200":
+          description: Scan summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailCheckSummary"
+        "401":
+          description: EMAIL_AUTH_EXPIRED (leaves tracker untouched)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "503":
+          description: EMAIL_PROVIDER_UNREACHABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/email/ambiguous:
+    get:
+      operationId: listAmbiguousEmails
+      summary: API-012 List email events awaiting manual role assignment (BR-006, EC-003)
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 25
+            minimum: 1
+            maximum: 100
+        - name: cursor
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Paginated list of ambiguous EmailScanEvents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AmbiguousEmailListResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+  /v1/email/ambiguous/{id}/resolve:
+    post:
+      operationId: resolveAmbiguousEmail
+      summary: API-012 Assign an ambiguous email to a tracked application or dismiss it
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AmbiguousResolveRequest"
+      responses:
+        "200":
+          description: Resolved EmailScanEvent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailScanEvent"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "404":
+          description: EMAIL_EVENT_NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "409":
+          description: INVALID_EMAIL_REVIEW_TRANSITION
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          description: APPLICATION_ID_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+components:
+  securitySchemes:
+    JobgersSession:
+      type: apiKey
+      in: header
+      name: X-Jobgers-Session
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+  responses:
+    ForbiddenSession:
+      description: FORBIDDEN_SESSION
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service]
+      properties:
+        status:
+          type: string
+        service:
+          type: string
+    ProblemDetails:
+      type: object
+      required: [type, title, status, detail, error_code]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        error_code:
+          type: string
+        correlation_id:
+          type: ["string", "null"]
+        details:
+          type: ["object", "null"]
+          additionalProperties: true
+    EmailConnectionPut:
+      type: object
+      required: [adapter_type, email_address]
+      properties:
+        adapter_type:
+          type: string
+          enum: [imap, gmail_oauth]
+        email_address:
+          type: string
+          format: email
+        imap_host:
+          type: ["string", "null"]
+    EmailConnection:
+      type: object
+      required: [id, adapter_type, email_address, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        adapter_type:
+          type: string
+          enum: [imap, gmail_oauth]
+        email_address:
+          type: string
+        imap_host:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [Connected, Expired, Disconnected]
+        last_checked_at:
+          type: ["string", "null"]
+          format: date-time
+    EmailCheckSummary:
+      type: object
+      required: [auto_updated, ambiguous_flagged, ignored]
+      properties:
+        auto_updated:
+          type: integer
+          minimum: 0
+        ambiguous_flagged:
+          type: integer
+          minimum: 0
+        ignored:
+          type: integer
+          minimum: 0
+    EmailScanEvent:
+      type: object
+      required:
+        - id
+        - provider_message_id
+        - sender
+        - subject
+        - received_at
+        - snippet
+        - confidence_score
+        - match_status
+      properties:
+        id:
+          type: string
+          format: uuid
+        provider_message_id:
+          type: string
+        sender:
+          type: string
+          maxLength: 255
+        subject:
+          type: string
+          maxLength: 500
+        received_at:
+          type: string
+          format: date-time
+        snippet:
+          type: string
+          maxLength: 400
+        detected_status:
+          type: ["string", "null"]
+          enum: [UnderReview, Interview, Offer, Rejected, null]
+        confidence_score:
+          type: number
+          minimum: 0
+          maximum: 1
+        match_status:
+          type: string
+          enum: [Ignored, AutoMatched, NeedsReview, ManuallyAssigned, Dismissed]
+        matched_application_id:
+          type: ["string", "null"]
+          format: uuid
+    AmbiguousEmailListResponse:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmailScanEvent"
+        next_cursor:
+          type: ["string", "null"]
+    AmbiguousResolveRequest:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [assign, dismiss]
+        tracked_application_id:
+          type: ["string", "null"]
+          format: uuid

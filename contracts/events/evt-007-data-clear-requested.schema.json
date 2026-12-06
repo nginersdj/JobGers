@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobgers.local/contracts/events/evt-007-data-clear-requested.schema.json",
+  "title": "workspace.data_clear_requested.v1",
+  "description": "EVT-007 emitted by SVC-001 when user confirms Clear All Personal Data across all services.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "event_id",
+    "correlation_id",
+    "requested_at"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "requested_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

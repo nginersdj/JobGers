@@ -1,0 +1,211 @@
+openapi: "3.1.0"
+info:
+  title: Jobgers Notification Service (SVC-006)
+  version: "1.0.0"
+  description: In-app notification center for COM-001..COM-005 alerts, deduplicated by source_event_id.
+servers:
+  - url: http://127.0.0.1:8006
+    description: Local notification-service
+security:
+  - JobgersSession: []
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /readyz:
+    get:
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /v1/notifications:
+    get:
+      operationId: listNotifications
+      summary: API-013 List notifications with unread count and cursor pagination (default 30)
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: unread_only
+          in: query
+          schema:
+            type: boolean
+            default: false
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 30
+            minimum: 1
+            maximum: 100
+        - name: cursor
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Notification list with unread count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationListResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+  /v1/notifications/{id}/dismiss:
+    patch:
+      operationId: dismissNotification
+      summary: API-013 Dismiss a single notification
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Dismissed notification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "404":
+          description: NOTIFICATION_NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      summary: API-013 Mark all notifications as read
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+      responses:
+        "200":
+          description: Read-all result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadAllResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+components:
+  securitySchemes:
+    JobgersSession:
+      type: apiKey
+      in: header
+      name: X-Jobgers-Session
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+  responses:
+    ForbiddenSession:
+      description: FORBIDDEN_SESSION
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service]
+      properties:
+        status:
+          type: string
+        service:
+          type: string
+    ProblemDetails:
+      type: object
+      required: [type, title, status, detail, error_code]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        error_code:
+          type: string
+        correlation_id:
+          type: ["string", "null"]
+        details:
+          type: ["object", "null"]
+          additionalProperties: true
+    Notification:
+      type: object
+      required:
+        - id
+        - source_event_id
+        - com_type
+        - title
+        - body
+        - target_route
+        - is_read
+        - is_dismissed
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        source_event_id:
+          type: string
+        com_type:
+          type: string
+          enum: [COM-001, COM-002, COM-003, COM-004, COM-005]
+        title:
+          type: string
+          maxLength: 160
+        body:
+          type: string
+          maxLength: 500
+        target_route:
+          type: string
+        is_read:
+          type: boolean
+        is_dismissed:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+    NotificationListResponse:
+      type: object
+      required: [unread_count, items, next_cursor]
+      properties:
+        unread_count:
+          type: integer
+          minimum: 0
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        next_cursor:
+          type: ["string", "null"]
+    ReadAllResponse:
+      type: object
+      required: [marked_read]
+      properties:
+        marked_read:
+          type: integer
+          minimum: 0

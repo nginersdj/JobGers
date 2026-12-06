@@ -1,0 +1,409 @@
+openapi: "3.1.0"
+info:
+  title: Jobgers Tracker Service (SVC-004)
+  version: "1.0.0"
+  description: Independent per-role application tracker, timeline audit, spreadsheet export, and funnel insights.
+servers:
+  - url: http://127.0.0.1:8004
+    description: Local tracker-service
+security:
+  - JobgersSession: []
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /readyz:
+    get:
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /v1/applications:
+    get:
+      operationId: listApplications
+      summary: API-009 List tracked applications with cursor pagination (default 50)
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+            enum: [Applied, UnderReview, Interview, Offer, Rejected, Withdrawn, null]
+        - name: q
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            minimum: 1
+            maximum: 100
+        - name: cursor
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Paginated list of TrackedApplications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationListResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+    post:
+      operationId: createApplication
+      summary: API-009 Log a tracked application (supports multiple roles at same company, BR-004)
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationCreate"
+      responses:
+        "201":
+          description: Created TrackedApplication
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackedApplication"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "422":
+          description: VALIDATION_ERROR
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/applications/{id}:
+    patch:
+      operationId: updateApplication
+      summary: API-009 Update status, notes, applied_at, or manual_override
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationPatch"
+      responses:
+        "200":
+          description: Updated TrackedApplication
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackedApplication"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "404":
+          description: APPLICATION_NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "409":
+          description: INVALID_STATUS_TRANSITION
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    delete:
+      operationId: deleteApplication
+      summary: API-009 Delete an individual tracked application
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Deleted confirmation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "404":
+          description: APPLICATION_NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/applications/export:
+    get:
+      operationId: exportApplications
+      summary: API-010 Export tracked applications as XLSX or CSV
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: format
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [xlsx, csv]
+        - name: from_date
+          in: query
+          schema:
+            type: ["string", "null"]
+            format: date-time
+        - name: to_date
+          in: query
+          schema:
+            type: ["string", "null"]
+            format: date-time
+      responses:
+        "200":
+          description: Binary XLSX or CSV file stream
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            text/csv:
+              schema:
+                type: string
+        "400":
+          description: UNSUPPORTED_FORMAT
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "500":
+          description: EXPORT_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/insights:
+    get:
+      operationId: getInsights
+      summary: API-010 Get application funnel and response-rate insights
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+      responses:
+        "200":
+          description: Funnel insights response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InsightsResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+components:
+  securitySchemes:
+    JobgersSession:
+      type: apiKey
+      in: header
+      name: X-Jobgers-Session
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+  responses:
+    ForbiddenSession:
+      description: FORBIDDEN_SESSION
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service]
+      properties:
+        status:
+          type: string
+        service:
+          type: string
+    ProblemDetails:
+      type: object
+      required: [type, title, status, detail, error_code]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        error_code:
+          type: string
+        correlation_id:
+          type: ["string", "null"]
+        details:
+          type: ["object", "null"]
+          additionalProperties: true
+    DeleteResponse:
+      type: object
+      required: [deleted]
+      properties:
+        deleted:
+          type: boolean
+    TimelineEntry:
+      type: object
+      required: [timestamp, event, detail]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        event:
+          type: string
+        detail:
+          type: string
+    ApplicationCreate:
+      type: object
+      required: [company, role_title]
+      properties:
+        job_listing_id:
+          type: ["string", "null"]
+          format: uuid
+        application_pack_id:
+          type: ["string", "null"]
+          format: uuid
+        company:
+          type: string
+          minLength: 1
+          maxLength: 150
+        role_title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        job_url:
+          type: ["string", "null"]
+          format: uri
+        applied_at:
+          type: ["string", "null"]
+          format: date-time
+        notes:
+          type: ["string", "null"]
+          maxLength: 5000
+    ApplicationPatch:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [Applied, UnderReview, Interview, Offer, Rejected, Withdrawn]
+        notes:
+          type: ["string", "null"]
+          maxLength: 5000
+        applied_at:
+          type: ["string", "null"]
+          format: date-time
+        manual_override:
+          type: boolean
+          default: false
+    TrackedApplication:
+      type: object
+      required:
+        - id
+        - company
+        - role_title
+        - applied_at
+        - status
+        - timeline
+        - last_status_change_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        job_listing_id:
+          type: ["string", "null"]
+          format: uuid
+        application_pack_id:
+          type: ["string", "null"]
+          format: uuid
+        company:
+          type: string
+        role_title:
+          type: string
+        job_url:
+          type: ["string", "null"]
+          format: uri
+        applied_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [Applied, UnderReview, Interview, Offer, Rejected, Withdrawn]
+        notes:
+          type: ["string", "null"]
+        timeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelineEntry"
+        last_status_change_at:
+          type: string
+          format: date-time
+        days_since_update:
+          type: integer
+          minimum: 0
+    ApplicationListResponse:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrackedApplication"
+        next_cursor:
+          type: ["string", "null"]
+    InsightsResponse:
+      type: object
+      required: [total_applications, min_threshold_met, by_status, response_rate_pct]
+      properties:
+        total_applications:
+          type: integer
+          minimum: 0
+        min_threshold_met:
+          type: boolean
+          description: True when total_applications >= 5
+        by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        response_rate_pct:
+          type: number
+          minimum: 0
+          maximum: 100

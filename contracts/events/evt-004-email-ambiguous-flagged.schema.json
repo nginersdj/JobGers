@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobgers.local/contracts/events/evt-004-email-ambiguous-flagged.schema.json",
+  "title": "email.ambiguous_flagged.v1",
+  "description": "EVT-004 emitted by SVC-005 when an email matches multiple or uncertain tracked applications.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "event_id",
+    "correlation_id",
+    "email_event_id",
+    "sender",
+    "subject",
+    "candidate_company",
+    "candidate_app_ids"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "email_event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sender": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "candidate_company": {
+      "type": "string"
+    },
+    "candidate_app_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    }
+  }
+}

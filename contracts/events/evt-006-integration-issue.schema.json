@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobgers.local/contracts/events/evt-006-integration-issue.schema.json",
+  "title": "system.integration_issue.v1",
+  "description": "EVT-006 emitted by SVC-002 or SVC-005 when a job source enters NeedsAttention or email auth expires.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "event_id",
+    "correlation_id",
+    "component",
+    "target_name",
+    "reason",
+    "action_route"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "component": {
+      "type": "string"
+    },
+    "target_name": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "action_route": {
+      "type": "string"
+    }
+  }
+}

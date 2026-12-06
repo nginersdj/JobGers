@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobgers.local/contracts/events/evt-003-email-status-detected.schema.json",
+  "title": "email.status_detected.v1",
+  "description": "EVT-003 emitted by SVC-005 on high-confidence email match or manual role assignment.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "event_id",
+    "correlation_id",
+    "tracked_application_id",
+    "new_status",
+    "email_date",
+    "subject",
+    "snippet",
+    "manual"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tracked_application_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "new_status": {
+      "type": "string",
+      "enum": ["UnderReview", "Interview", "Offer", "Rejected"]
+    },
+    "email_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "snippet": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "manual": {
+      "type": "boolean"
+    }
+  }
+}

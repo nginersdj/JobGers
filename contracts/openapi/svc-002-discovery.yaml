@@ -1,0 +1,539 @@
+openapi: "3.1.0"
+info:
+  title: Jobgers Discovery Service (SVC-002)
+  version: "1.0.0"
+  description: Watched job sources, manual on-demand job discovery, deduplication, and daily job feed.
+servers:
+  - url: http://127.0.0.1:8002
+    description: Local discovery-service
+security:
+  - JobgersSession: []
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /readyz:
+    get:
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /v1/sources:
+    get:
+      operationId: listSources
+      summary: API-004 List watched job sources
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+            minimum: 1
+            maximum: 100
+        - name: cursor
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Paginated list of job sources
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobSourceListResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+    post:
+      operationId: createSource
+      summary: API-004 Add a watched job source (max 50)
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobSourceCreate"
+      responses:
+        "201":
+          description: Created JobSource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobSource"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "409":
+          description: DUPLICATE_SOURCE_URL
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          description: MAX_SOURCES_EXCEEDED or UNREACHABLE_SOURCE_URL
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/sources/{id}:
+    patch:
+      operationId: updateSource
+      summary: API-004 Update, pause, or resume a watched job source
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobSourcePatch"
+      responses:
+        "200":
+          description: Updated JobSource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobSource"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "404":
+          description: SOURCE_NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "409":
+          description: INVALID_SOURCE_TRANSITION or DUPLICATE_SOURCE_URL
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          description: UNREACHABLE_SOURCE_URL
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    delete:
+      operationId: deleteSource
+      summary: API-004 Delete a watched job source
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Deleted confirmation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "404":
+          description: SOURCE_NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/discovery/fetch:
+    post:
+      operationId: triggerDiscoveryFetch
+      summary: API-005 Manually trigger an on-demand job discovery run (BR-003)
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        "202":
+          description: Discovery fetch run accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FetchAcceptedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "409":
+          description: FETCH_ALREADY_RUNNING
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          description: NO_ACTIVE_SOURCES
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/discovery/runs/{run_id}:
+    get:
+      operationId: getDiscoveryRun
+      summary: API-005 Poll live discovery run progress and partial errors
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: run_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Discovery run status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiscoveryRunStatus"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "404":
+          description: RUN_NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/jobs:
+    get:
+      operationId: listJobs
+      summary: API-006 List discovered jobs with cursor pagination and filters
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+            enum: [New, Approved, Skipped, Archived, Applied, Expired, null]
+        - name: company
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: source
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: q
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 30
+            minimum: 1
+            maximum: 100
+        - name: cursor
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Paginated list of JobListings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+  /v1/jobs/{id}/status:
+    patch:
+      operationId: updateJobStatus
+      summary: API-006 Transition JobListing status per SM-002 (optionally supply JD text)
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobStatusPatch"
+      responses:
+        "200":
+          description: Updated JobListing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListing"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "404":
+          description: JOB_NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "409":
+          description: INVALID_LISTING_TRANSITION
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+components:
+  securitySchemes:
+    JobgersSession:
+      type: apiKey
+      in: header
+      name: X-Jobgers-Session
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+  responses:
+    ForbiddenSession:
+      description: FORBIDDEN_SESSION
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service]
+      properties:
+        status:
+          type: string
+        service:
+          type: string
+    ProblemDetails:
+      type: object
+      required: [type, title, status, detail, error_code]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        error_code:
+          type: string
+        correlation_id:
+          type: ["string", "null"]
+        details:
+          type: ["object", "null"]
+          additionalProperties: true
+    DeleteResponse:
+      type: object
+      required: [deleted]
+      properties:
+        deleted:
+          type: boolean
+    JobSourceCreate:
+      type: object
+      required: [source_type, company_name, source_url]
+      properties:
+        source_type:
+          type: string
+          enum: [apify_linkedin, apify_naukri, greenhouse, lever, ashby, career_page]
+        company_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        source_url:
+          type: string
+          format: uri
+    JobSourcePatch:
+      type: object
+      properties:
+        company_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        source_url:
+          type: string
+          format: uri
+        status:
+          type: string
+          enum: [Active, Paused, NeedsAttention]
+    JobSource:
+      type: object
+      required: [id, source_type, company_name, source_url, status, consecutive_failures]
+      properties:
+        id:
+          type: string
+          format: uuid
+        source_type:
+          type: string
+          enum: [apify_linkedin, apify_naukri, greenhouse, lever, ashby, career_page]
+        company_name:
+          type: string
+        source_url:
+          type: string
+          format: uri
+        status:
+          type: string
+          enum: [Active, Paused, NeedsAttention]
+        consecutive_failures:
+          type: integer
+          minimum: 0
+        last_error:
+          type: ["string", "null"]
+        last_checked_at:
+          type: ["string", "null"]
+          format: date-time
+    JobSourceListResponse:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobSource"
+        next_cursor:
+          type: ["string", "null"]
+    FetchAcceptedResponse:
+      type: object
+      required: [run_id]
+      properties:
+        run_id:
+          type: string
+          format: uuid
+    DiscoverySourceProgress:
+      type: object
+      required: [source_id, company_name, state, found_count]
+      properties:
+        source_id:
+          type: string
+          format: uuid
+        company_name:
+          type: string
+        state:
+          type: string
+          enum: [pending, running, completed, failed]
+        found_count:
+          type: integer
+          minimum: 0
+        error:
+          type: ["string", "null"]
+    DiscoveryRunStatus:
+      type: object
+      required: [run_id, status, new_unique_count, sources, partial_errors]
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [running, completed, failed]
+        new_unique_count:
+          type: integer
+          minimum: 0
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiscoverySourceProgress"
+        partial_errors:
+          type: array
+          items:
+            type: string
+    JobListing:
+      type: object
+      required: [id, title, company, location_india, job_url, status, first_seen_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        source_id:
+          type: ["string", "null"]
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        company:
+          type: string
+          minLength: 1
+          maxLength: 150
+        location_india:
+          type: string
+        salary_inr_min:
+          type: ["integer", "null"]
+          minimum: 0
+        salary_inr_max:
+          type: ["integer", "null"]
+          minimum: 0
+        job_url:
+          type: string
+          format: uri
+        description_text:
+          type: ["string", "null"]
+          maxLength: 50000
+        status:
+          type: string
+          enum: [New, Approved, Skipped, Archived, Applied, Expired]
+        first_seen_at:
+          type: string
+          format: date-time
+        archived_at:
+          type: ["string", "null"]
+          format: date-time
+        age_days:
+          type: integer
+          minimum: 0
+    JobListResponse:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobListing"
+        next_cursor:
+          type: ["string", "null"]
+    JobStatusPatch:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [New, Approved, Skipped, Archived, Applied, Expired]
+        description_text:
+          type: ["string", "null"]
+          maxLength: 50000

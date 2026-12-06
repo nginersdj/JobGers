@@ -1,0 +1,381 @@
+openapi: "3.1.0"
+info:
+  title: Jobgers Profile Service (SVC-001)
+  version: "1.0.0"
+  description: Master profile, master resume parsing, and full workspace data-clear orchestrator.
+servers:
+  - url: http://127.0.0.1:8001
+    description: Local profile-service
+security:
+  - JobgersSession: []
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /readyz:
+    get:
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /v1/profile:
+    get:
+      operationId: getProfile
+      summary: API-001 Get MasterProfile and parsed ResumeBullets
+      responses:
+        "200":
+          description: Master profile with resume bullets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "500":
+          description: STORAGE_ERROR
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    put:
+      operationId: updateProfile
+      summary: API-001 Create or update MasterProfile preferences (idempotent)
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated MasterProfile with bullets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "422":
+          description: VALIDATION_ERROR (missing title/location or invalid constraints)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: STORAGE_ERROR
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/profile/resume/upload:
+    post:
+      operationId: uploadMasterResume
+      summary: API-002 Upload or paste master resume to parse ResumeBullets
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Master resume (.pdf, .docx, .txt, .md, max 10 MB)
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RawResumeTextRequest"
+      responses:
+        "200":
+          description: Parsed ResumeBullets with stable UUIDv7 IDs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeUploadResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "413":
+          description: FILE_TOO_LARGE (>10 MB)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          description: INVALID_RESUME_FILE (empty or corrupt file)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/data/clear-all:
+    post:
+      operationId: clearAllPersonalData
+      summary: API-003 Wipe all personal data across SVC-001..SVC-007 (EVT-007)
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClearAllRequest"
+      responses:
+        "200":
+          description: Full workspace data cleared within 5 seconds
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearAllResponse"
+        "400":
+          description: CONFIRMATION_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "500":
+          description: PARTIAL_CLEAR_ERROR (names unreachable peer services for retry)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+components:
+  securitySchemes:
+    JobgersSession:
+      type: apiKey
+      in: header
+      name: X-Jobgers-Session
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+  responses:
+    ForbiddenSession:
+      description: FORBIDDEN_SESSION
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service]
+      properties:
+        status:
+          type: string
+        service:
+          type: string
+    ProblemDetails:
+      type: object
+      required: [type, title, status, detail, error_code]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        error_code:
+          type: string
+        correlation_id:
+          type: ["string", "null"]
+        details:
+          type: ["object", "null"]
+          additionalProperties: true
+    PreferredLocations:
+      type: object
+      required: [cities, remote_india]
+      properties:
+        cities:
+          type: array
+          items:
+            type: string
+        remote_india:
+          type: boolean
+    ProfileUpdate:
+      type: object
+      required: [full_name, email, target_titles, preferred_locations, experience_level]
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          format: email
+        phone:
+          type: ["string", "null"]
+          maxLength: 20
+        target_titles:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+        preferred_locations:
+          $ref: "#/components/schemas/PreferredLocations"
+        experience_level:
+          type: string
+          enum: [Entry, Mid, Senior, Lead]
+        min_salary_inr:
+          type: ["integer", "null"]
+          minimum: 0
+        exclusions:
+          type: array
+          maxItems: 50
+          default: []
+          items:
+            type: string
+    ResumeBullet:
+      type: object
+      required: [id, profile_id, section_type, org_or_title, content_text, skills_tags, sort_order]
+      properties:
+        id:
+          type: string
+          format: uuid
+        profile_id:
+          type: string
+          format: uuid
+        section_type:
+          type: string
+          enum: [experience, project, education, skill, cert]
+        org_or_title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        date_range:
+          type: ["string", "null"]
+          maxLength: 60
+        content_text:
+          type: string
+          minLength: 5
+          maxLength: 1000
+        skills_tags:
+          type: array
+          items:
+            type: string
+        sort_order:
+          type: integer
+          minimum: 0
+    MasterProfile:
+      type: object
+      required:
+        - id
+        - full_name
+        - email
+        - target_titles
+        - preferred_locations
+        - experience_level
+        - exclusions
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: ["string", "null"]
+        target_titles:
+          type: array
+          items:
+            type: string
+        preferred_locations:
+          $ref: "#/components/schemas/PreferredLocations"
+        experience_level:
+          type: string
+          enum: [Entry, Mid, Senior, Lead]
+        min_salary_inr:
+          type: ["integer", "null"]
+        exclusions:
+          type: array
+          items:
+            type: string
+        source_blob_path:
+          type: ["string", "null"]
+        updated_at:
+          type: string
+          format: date-time
+    ProfileResponse:
+      type: object
+      required: [profile, bullets, bullet_count]
+      properties:
+        profile:
+          $ref: "#/components/schemas/MasterProfile"
+        bullets:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResumeBullet"
+        bullet_count:
+          type: integer
+          minimum: 0
+    RawResumeTextRequest:
+      type: object
+      required: [raw_text]
+      properties:
+        raw_text:
+          type: string
+          minLength: 1
+    ResumeUploadResponse:
+      type: object
+      required: [bullets, bullet_count]
+      properties:
+        bullets:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResumeBullet"
+        bullet_count:
+          type: integer
+          minimum: 0
+    ClearAllRequest:
+      type: object
+      required: [confirm]
+      properties:
+        confirm:
+          type: boolean
+    ClearAllResponse:
+      type: object
+      required: [cleared_services, elapsed_ms]
+      properties:
+        cleared_services:
+          type: array
+          items:
+            type: string
+        elapsed_ms:
+          type: integer
+          minimum: 0

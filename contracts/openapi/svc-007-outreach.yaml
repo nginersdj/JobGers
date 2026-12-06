@@ -1,0 +1,283 @@
+openapi: "3.1.0"
+info:
+  title: Jobgers Outreach Service (SVC-007 — Next Slice)
+  version: "1.0.0"
+  description: Hiring manager public contact lookup and manual-send cold outreach drafting (BR-007).
+servers:
+  - url: http://127.0.0.1:8007
+    description: Local outreach-service
+security:
+  - JobgersSession: []
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /readyz:
+    get:
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /v1/outreach/discover:
+    post:
+      operationId: discoverOutreachContacts
+      summary: API-014 Discover up to 5 public contacts and draft cold outreach (Next Slice)
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OutreachDiscoverRequest"
+      responses:
+        "201":
+          description: Created OutreachDraft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OutreachDraft"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "404":
+          description: APPLICATION_NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "503":
+          description: FEATURE_DISABLED (when FEATURE_OUTREACH_ENABLED=false)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /v1/outreach/{id}:
+    get:
+      operationId: getOutreachDraft
+      summary: API-014 Get an OutreachDraft by ID
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OutreachDraft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OutreachDraft"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "404":
+          description: OUTREACH_NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "503":
+          description: FEATURE_DISABLED
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    patch:
+      operationId: updateOutreachDraft
+      summary: API-014 Edit draft message or mark sent manually (BR-007)
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OutreachDraftPatch"
+      responses:
+        "200":
+          description: Updated OutreachDraft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OutreachDraft"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "404":
+          description: OUTREACH_NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "503":
+          description: FEATURE_DISABLED
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    delete:
+      operationId: deleteOutreachDraft
+      summary: API-014 Discard an OutreachDraft
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Deleted confirmation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenSession"
+        "404":
+          description: OUTREACH_NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "503":
+          description: FEATURE_DISABLED
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+components:
+  securitySchemes:
+    JobgersSession:
+      type: apiKey
+      in: header
+      name: X-Jobgers-Session
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+  responses:
+    ForbiddenSession:
+      description: FORBIDDEN_SESSION
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service]
+      properties:
+        status:
+          type: string
+        service:
+          type: string
+    ProblemDetails:
+      type: object
+      required: [type, title, status, detail, error_code]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        error_code:
+          type: string
+        correlation_id:
+          type: ["string", "null"]
+        details:
+          type: ["object", "null"]
+          additionalProperties: true
+    DeleteResponse:
+      type: object
+      required: [deleted]
+      properties:
+        deleted:
+          type: boolean
+    OutreachDiscoverRequest:
+      type: object
+      required: [tracked_application_id]
+      properties:
+        tracked_application_id:
+          type: string
+          format: uuid
+    PublicContact:
+      type: object
+      required: [name, title, profile_url]
+      properties:
+        name:
+          type: string
+        title:
+          type: string
+        profile_url:
+          type: string
+          format: uri
+    OutreachDraftPatch:
+      type: object
+      properties:
+        draft_message:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        mark_sent_manually:
+          type: boolean
+    OutreachDraft:
+      type: object
+      required: [id, tracked_application_id, contacts, draft_message, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        tracked_application_id:
+          type: string
+          format: uuid
+        contacts:
+          type: array
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/PublicContact"
+        draft_message:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        sent_manually_at:
+          type: ["string", "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
