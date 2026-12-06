@@ -11,7 +11,7 @@ phases_dir: "documents/Phases/jobgers"
 scope_mode: "full" # mvp-only | mvp-plus-next | full
 counts:
   total_phases: 17
-  completed_phases: 2
+  completed_phases: 3
   parallel_waves: 11
   open_questions: 0
 blocking_questions: []
@@ -42,7 +42,7 @@ blocking_questions: []
 |---|---|---:|---|---|---:|---|---|---|
 | `PH-01` | [01-repo-foundation.md](./01-repo-foundation.md) | 0 | `None` | Monorepo skeleton, `AGENTS.md`, `Makefile`, pins, `infra/`, `tools/new-service`, CI gates | 18 | `completed` | `2026-12-06` | `local-verified` |
 | `PH-02` | [02-shared-contracts.md](./02-shared-contracts.md) | 1 | `PH-01` | `shared/jobgers_shared`, `/contracts/openapi`, `/contracts/events`, `/contracts/ports/tests`, `/contracts/fakes` | 22 | `completed` | `2026-12-06` | `local-verified` |
-| `PH-03` | [03-profile-service.md](./03-profile-service.md) | 2 | `PH-02` | `SVC-001` (`DB-001`, `API-001..003`, `EVT-007` clear saga, `FR-001`, `FR-009.AC2`) | 18 | `pending` | — | — |
+| `PH-03` | [03-profile-service.md](./03-profile-service.md) | 2 | `PH-02` | `SVC-001` (`DB-001`, `API-001..003`, `EVT-007` clear saga, `FR-001`, `FR-009.AC2`) | 18 | `completed` | `2026-12-06` | `local-verified` |
 | `PH-04` | [04-notification-service.md](./04-notification-service.md) | 2 | `PH-02` | `SVC-006` (`DB-006`, `API-013`, `COM-001..005` caps, `FR-009.AC1`) | 14 | `pending` | — | — |
 | `PH-05` | [05-discovery-core.md](./05-discovery-core.md) | 3 | `PH-03`, `PH-04` | `SVC-002` core (`DB-002`, `SM-001/002`, `BR-002/003/005`, `API-004..006`, `EVT-001/002/006`) | 18 | `pending` | — | — |
 | `PH-06` | [06-job-connectors.md](./06-job-connectors.md) | 4 | `PH-05` | `PORT-002` adapters (`INT-002` Apify, `INT-003` ATS APIs, `INT-004` CareerPageHtml + fixtures) | 14 | `pending` | — | — |

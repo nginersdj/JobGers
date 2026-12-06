@@ -1,0 +1,25 @@
+Experience
+
+Senior Software Engineer, Flipkart, Bengaluru (2022-Present)
+- Led a 6-engineer checkout reliability squad delivering UPI intent flows for 14M daily orders.
+- Cut checkout service p99 latency from 420ms to 145ms using Redis read-through caching and async httpx pools.
+- Designed idempotent Kafka order-event consumers processing 28,000 events/sec with zero duplicate charges.
+- Mentored 5 mid-level engineers through bi-weekly architecture design reviews and production readiness sign-offs.
+- Reduced monthly Sev-2 payment incidents by 62% by introducing automated circuit breakers and synthetic probes.
+- Coordinated cross-functional API contracts across Payments, Cart, and Risk teams during Big Billion Days.
+
+Software Engineer II, Razorpay, Bengaluru (2020-2022)
+- Led a 3-engineer merchant settlements pod building T+1 NEFT/IMPS payout reconciliation pipelines.
+- Partitioned 1.2B PostgreSQL ledger rows by settlement month, lowering batch report runtime by 74%.
+- Built deterministic webhook retry dispatcher with exponential backoff serving 18,000 Indian SMB merchants.
+- Drove team-wide code review standards and type-checking adoption across 4 core Python services.
+- Implemented structured JSON logging and PII redaction filters satisfying RBI audit compliance checks.
+- Owned on-call rotation handoffs and runbook automation, cutting mean time to recovery from 48m to 11m.
+
+Software Engineer, Freshworks, Chennai (2018-2020)
+- Built multi-tenant CRM ticket search endpoints serving 8,500 req/min with FastAPI and SQLite/FTS5 prototypes.
+- Onboarded and mentored 4 junior backend engineers on REST contract testing and Git workflows.
+- Increased automated pytest suite coverage from 54% to 91% across customer notification workers.
+- Implemented token-bucket rate limiting per tenant API key, preventing noisy-neighbor DB saturation.
+- Collaborated with Product and QA leads to break down quarterly roadmap epics into backward-compatible migrations.
+- Automated weekly customer CSV/XLSX SLA exports handling 250,000 rows under 3 seconds.

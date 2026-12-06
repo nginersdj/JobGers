@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+import re
+from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime
 from time import monotonic
 from typing import Literal, Protocol
 
 from jobgers_shared.errors import DomainError
 from jobgers_shared.ids import new_uuid7
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 ExperienceLevel = Literal["Entry", "Mid", "Senior", "Lead"]
 SectionType = Literal["experience", "project", "education", "skill", "cert"]
@@ -17,6 +18,7 @@ SectionType = Literal["experience", "project", "education", "skill", "cert"]
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 DEFAULT_PROFILE_ID = "01950000-0000-7000-8000-000000000001"
 DEFAULT_UPDATED_AT = "2026-01-15T09:00:00Z"
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class ClearableFake(Protocol):
@@ -68,14 +70,34 @@ class MasterProfile(BaseModel):
 class ProfileUpdate(BaseModel):
     """Payload for API-001 PUT /v1/profile."""
 
-    full_name: str
-    email: str
-    phone: str | None = None
+    full_name: str = Field(min_length=1, max_length=120)
+    email: str = Field(min_length=3)
+    phone: str | None = Field(default=None, max_length=20)
     target_titles: list[str]
     preferred_locations: PreferredLocations
     experience_level: ExperienceLevel
     min_salary_inr: int | None = None
     exclusions: list[str] = Field(default_factory=list)
+
+    @field_validator("email")
+    @classmethod
+    def _validate_email(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not _EMAIL_RE.match(cleaned):
+            raise ValueError("Provide a valid email address")
+        return cleaned
+
+
+class BulletEdit(BaseModel):
+    """Input item for UC-002 editing or reordering MasterProfile resume bullets."""
+
+    id: str | None = None
+    section_type: SectionType
+    org_or_title: str = Field(min_length=1, max_length=200)
+    date_range: str | None = Field(default=None, max_length=60)
+    content_text: str = Field(min_length=5, max_length=1000)
+    skills_tags: list[str] = Field(default_factory=list)
+    sort_order: int = Field(default=0, ge=0)
 
 
 class ProfileResponse(BaseModel):
@@ -326,6 +348,22 @@ class ProfileFake:
 
     def update_profile(self, payload: ProfileUpdate) -> ProfileResponse:
         """Handle API-001 PUT /v1/profile with validation."""
+        full_name = payload.full_name.strip()
+        if not 1 <= len(full_name) <= 120:
+            raise DomainError(
+                "VALIDATION_ERROR",
+                "Full name must be between 1 and 120 characters",
+                422,
+            )
+        phone = payload.phone.strip() if payload.phone is not None else None
+        if phone == "":
+            phone = None
+        if phone is not None and len(phone) > 20:
+            raise DomainError(
+                "VALIDATION_ERROR",
+                "Phone number cannot exceed 20 characters",
+                422,
+            )
         titles = [t.strip() for t in payload.target_titles if t.strip()]
         if not 1 <= len(titles) <= 10:
             raise DomainError(
@@ -357,9 +395,9 @@ class ProfileFake:
         source_blob = self._profile.source_blob_path if self._profile is not None else None
         self._profile = MasterProfile(
             id=profile_id,
-            full_name=payload.full_name.strip(),
+            full_name=full_name,
             email=payload.email.strip(),
-            phone=payload.phone,
+            phone=phone,
             target_titles=titles,
             preferred_locations=PreferredLocations(
                 cities=locations,
@@ -371,6 +409,70 @@ class ProfileFake:
             source_blob_path=source_blob,
             updated_at=datetime.now(tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         )
+        return self.get_profile()
+
+    def update_bullets(self, edits: Sequence[BulletEdit | ResumeBullet]) -> ProfileResponse:
+        """Handle UC-002 bullet edits/reordering while preserving existing UUIDv7 IDs (BR-001)."""
+        if self._profile is None:
+            raise DomainError(
+                "PROFILE_NOT_FOUND",
+                "Master profile must exist before editing resume bullets",
+                404,
+            )
+
+        existing_ids = {bullet.id for bullet in self._bullets}
+        seen_ids: set[str] = set()
+        updated: list[ResumeBullet] = []
+
+        for idx, edit in enumerate(edits):
+            if edit.id is not None:
+                if edit.id not in existing_ids:
+                    raise DomainError(
+                        "VALIDATION_ERROR",
+                        f"Unknown resume bullet id: {edit.id}",
+                        422,
+                    )
+                if edit.id in seen_ids:
+                    raise DomainError(
+                        "VALIDATION_ERROR",
+                        f"Duplicate resume bullet id in edit payload: {edit.id}",
+                        422,
+                    )
+                bullet_id = edit.id
+                seen_ids.add(bullet_id)
+            else:
+                bullet_id = new_uuid7()
+
+            cleaned_org = edit.org_or_title.strip()
+            cleaned_content = edit.content_text.strip()
+            if not 1 <= len(cleaned_org) <= 200 or not 5 <= len(cleaned_content) <= 1000:
+                raise DomainError(
+                    "VALIDATION_ERROR",
+                    "Bullet org_or_title or content_text length is out of bounds",
+                    422,
+                )
+
+            cleaned_date = edit.date_range.strip() if edit.date_range is not None else None
+            if cleaned_date == "":
+                cleaned_date = None
+            tags = list(
+                dict.fromkeys(tag.strip().lower() for tag in edit.skills_tags if tag.strip())
+            )
+            sort_order = edit.sort_order if edit.sort_order >= 0 else idx
+            updated.append(
+                ResumeBullet(
+                    id=bullet_id,
+                    profile_id=self._profile.id,
+                    section_type=edit.section_type,
+                    org_or_title=cleaned_org,
+                    date_range=cleaned_date,
+                    content_text=cleaned_content,
+                    skills_tags=tags,
+                    sort_order=sort_order,
+                )
+            )
+
+        self._bullets = sorted(updated, key=lambda bullet: bullet.sort_order)
         return self.get_profile()
 
     def upload_resume(

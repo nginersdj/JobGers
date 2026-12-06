@@ -48,18 +48,14 @@ addopts = "-ra"
 
 [tool.importlinter]
 root_packages = ["services", "shared"]
+include_external_packages = true
 
+# Add each service module incrementally as its implementing phase lands (PH-03..PH-16).
 [[tool.importlinter.contracts]]
 name = "No cross-service imports"
 type = "independence"
 modules = [
   "services.profile",
-  "services.discovery",
-  "services.pack",
-  "services.tracker",
-  "services.email_sync",
-  "services.notification",
-  "services.outreach",
 ]
 ignore_imports = []
 
@@ -68,35 +64,11 @@ name = "Domain layer has zero framework or outer-layer imports"
 type = "forbidden"
 source_modules = [
   "services.profile.domain",
-  "services.discovery.domain",
-  "services.pack.domain",
-  "services.tracker.domain",
-  "services.email_sync.domain",
-  "services.notification.domain",
-  "services.outreach.domain",
 ]
 forbidden_modules = [
   "services.profile.application",
   "services.profile.adapters",
   "services.profile.api",
-  "services.discovery.application",
-  "services.discovery.adapters",
-  "services.discovery.api",
-  "services.pack.application",
-  "services.pack.adapters",
-  "services.pack.api",
-  "services.tracker.application",
-  "services.tracker.adapters",
-  "services.tracker.api",
-  "services.email_sync.application",
-  "services.email_sync.adapters",
-  "services.email_sync.api",
-  "services.notification.application",
-  "services.notification.adapters",
-  "services.notification.api",
-  "services.outreach.application",
-  "services.outreach.adapters",
-  "services.outreach.api",
   "fastapi",
   "sqlalchemy",
   "httpx",
@@ -107,28 +79,10 @@ name = "Application layer imports only domain and ports"
 type = "forbidden"
 source_modules = [
   "services.profile.application",
-  "services.discovery.application",
-  "services.pack.application",
-  "services.tracker.application",
-  "services.email_sync.application",
-  "services.notification.application",
-  "services.outreach.application",
 ]
 forbidden_modules = [
   "services.profile.adapters",
   "services.profile.api",
-  "services.discovery.adapters",
-  "services.discovery.api",
-  "services.pack.adapters",
-  "services.pack.api",
-  "services.tracker.adapters",
-  "services.tracker.api",
-  "services.email_sync.adapters",
-  "services.email_sync.api",
-  "services.notification.adapters",
-  "services.notification.api",
-  "services.outreach.adapters",
-  "services.outreach.api",
   "fastapi",
   "sqlalchemy",
   "httpx",

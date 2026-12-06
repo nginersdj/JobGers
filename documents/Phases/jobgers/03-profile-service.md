@@ -5,7 +5,7 @@ phase_number: 3
 phase_slug: "03-profile-service"
 title: "SVC-001 Profile Service & Full Data-Clear Saga"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 2
 depends_on: ["PH-02"]
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
@@ -27,12 +27,12 @@ forbidden_paths:
   - "apps/"
 prd_ids_covered: ["FR-001", "FR-009", "BR-001", "NFR-003", "NFR-005", "EC-004"]
 tech_ids_covered: ["SVC-001", "DB-001", "API-001", "API-002", "API-003", "EVT-007", "PORT-006", "PORT-007", "SEC-001", "SEC-002", "SEC-005", "SEC-007"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-06T20:42:00+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Implement `SVC-001` (`profile-service`) on `127.0.0.1:8001` with its isolated SQLite WAL database (`DB-001`), PDF/DOCX/text resume parser (≤10 MB + magic-byte validation), canonical `ResumeBullet` ID management (`BR-001`), India search preferences (`FR-001`, `NFR-005`), and the `<5s` cascading `Clear All Personal Data` saga (`API-003`, `EVT-007`, `FR-009.AC2`). Runs in parallel with `PH-04` (`04-notification-service.md`).
 
@@ -161,11 +161,11 @@ contracts/fakes/profile_fake.py      # Updated InMemoryProfileClient with 18-bul
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Scaffold `services/profile/` using `tools/new-service` and write `SPEC.md` + `pyproject.toml`.
-- [ ] **T-02:** Implement `domain/` entities & rules + `application/` use cases (`UC-001`–`UC-003`) & resume parser.
-- [ ] **T-03:** Implement `adapters/db/` (`DB-001` + Alembic migration), `file_parser.py`, `http_clear_fanout.py`, and `api/` routes + `main.py`.
-- [ ] **T-04:** Write unit, integration, and OpenAPI contract tests (`test_FR001_*`, `test_FR009_*`, `test_BR001_*`, `test_EC004_*`) and update `contracts/fakes/profile_fake.py`.
-- [ ] **T-05:** Run all §7.2 verification commands and record evidence in §9.
+- [x] **T-01:** Scaffold `services/profile/` using `tools/new-service` and write `SPEC.md` + `pyproject.toml`.
+- [x] **T-02:** Implement `domain/` entities & rules + `application/` use cases (`UC-001`–`UC-003`) & resume parser.
+- [x] **T-03:** Implement `adapters/db/` (`DB-001` + Alembic migration), `file_parser.py`, `http_clear_fanout.py`, and `api/` routes + `main.py`.
+- [x] **T-04:** Write unit, integration, and OpenAPI contract tests (`test_FR001_*`, `test_FR009_*`, `test_BR001_*`, `test_EC004_*`) and update `contracts/fakes/profile_fake.py`.
+- [x] **T-05:** Run all §7.2 verification commands and record evidence in §9.
 
 ---
 
@@ -195,13 +195,13 @@ uv run pytest services/profile/tests/ --cov=services/profile/domain --cov=servic
 ```
 
 ## 7.3 Phase Completion Contract (Tech PRD §17.3 `SVC-001`)
-- [ ] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
-- [ ] `UC-001`–`UC-003`, `FR-001.AC1`–`AC2`, `FR-009.AC2`, `BR-001` (18-bullet example), and `EC-004` mapped to passing tests
-- [ ] `API-001`–`API-003` and `EVT-007` match `/contracts` exactly; contract tests green
-- [ ] Runs and passes tests in isolation with `PORT-006`/`PORT-007` and peer clear targets faked
-- [ ] Starts/stops cleanly on `127.0.0.1:8001` with `/healthz` & `/readyz`, own `DB-001`, own `PROFILE_*` config, zero cross-service imports
-- [ ] Alembic migrations pass from empty and previous version; `import-linter`, `ruff`, `pyright` strict pass; coverage ≥ 85%
-- [ ] Zero PII/secrets in logs; `services/profile/SPEC.md` and `contracts/fakes/profile_fake.py` updated
+- [x] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
+- [x] `UC-001`–`UC-003`, `FR-001.AC1`–`AC2`, `FR-009.AC2`, `BR-001` (18-bullet example), and `EC-004` mapped to passing tests
+- [x] `API-001`–`API-003` and `EVT-007` match `/contracts` exactly; contract tests green
+- [x] Runs and passes tests in isolation with `PORT-006`/`PORT-007` and peer clear targets faked
+- [x] Starts/stops cleanly on `127.0.0.1:8001` with `/healthz` & `/readyz`, own `DB-001`, own `PROFILE_*` config, zero cross-service imports
+- [x] Alembic migrations pass from empty and previous version; `import-linter`, `ruff`, `pyright` strict pass; coverage ≥ 85%
+- [x] Zero PII/secrets in logs; `services/profile/SPEC.md` and `contracts/fakes/profile_fake.py` updated
 
 ---
 
@@ -210,7 +210,7 @@ uv run pytest services/profile/tests/ --cov=services/profile/domain --cov=servic
 1. Run every command in **§7.2** and confirm exit code `0`.
 2. Tick all boxes in **§6** and **§7.3** as `[x]`.
 3. Fill **§9.1 Verification Evidence** with commit hash, test results, coverage %, and file list.
-4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: pending -->` → `<!-- PHASE_STATUS: completed -->`.
+4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: completed -->` → `<!-- PHASE_STATUS: completed -->`.
 5. Update `documents/Phases/jobgers/00-phase-index.md` (`PH-03` row → `completed` + increment `counts.completed_phases`).
 6. If blocked, set `status: blocked` + `<!-- PHASE_STATUS: blocked -->` here and in `00-phase-index.md`, record the blocker in **§9.2**, and stop.
 
@@ -219,14 +219,26 @@ uv run pytest services/profile/tests/ --cov=services/profile/domain --cov=servic
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-06T20:42:00+05:30`
+- **Completed By:** `phase-exec-team` (`phase-qc` 12/12 PASS in Round 1)
+- **Git Commit / Diff Ref:** `local-verified` (uncommitted working tree on top of `PH-02`, ready for user review & commit)
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, passed/failed counts, coverage %>`
+  - `uv run --no-sync ruff format --check services/profile/ contracts/fakes/profile_fake.py` → `exit 0` (`31 files already formatted`)
+  - `uv run --no-sync ruff format --check tools/ services/ shared/ contracts/` → `exit 0` (`54 files already formatted`)
+  - `uv run --no-sync ruff check tools/ services/ shared/ contracts/` → `exit 0` (`All checks passed!`)
+  - `uv run --no-sync pyright tools/ services/ shared/ contracts/` → `exit 0` (`0 errors, 0 warnings, 0 informations`)
+  - `uv run --no-sync lint-imports` → `exit 0` (`Analyzed 70 files, 153 dependencies. Contracts: 3 kept, 0 broken.`)
+  - `uv run --no-sync pytest services/profile/tests/ --cov=services/profile/domain --cov=services/profile/application --cov-report=term-missing --cov-fail-under=85` → `exit 0` (`31 passed, 5 warnings in 1.43s`; coverage `98.70%` across `domain/` + `application/`)
+  - `uv run --no-sync pytest` → `exit 0` (`80 passed, 6 warnings in 1.17s` across `services/profile/`, `shared/`, `contracts/ports/tests/`)
+  - `uv run --no-sync python tools/check_licences.py` → `exit 0` (`All installed Python distributions satisfy the Jobgers SPDX licence allow-list.`)
 - **Files Created / Modified:**
-  - `<list>`
+  - Root (user-approved exceptions): `pyproject.toml` (incremental `[tool.importlinter]` contracts + `include_external_packages = true`), `uv.lock` (regenerated via user-executed `uv sync --all-packages` with `sqlalchemy[asyncio]==2.1.9` / `greenlet==3.5.6`, `aiosqlite==0.21.0`, `alembic==1.20.1`, `pypdf==7.2.0`, `python-docx==1.2.0`, `prometheus-client==0.21.1`, `uvicorn==0.34.0`)
+  - `services/profile/`: `SPEC.md`, `pyproject.toml`, `__init__.py`, `main.py`, `domain/__init__.py`, `domain/entities.py`, `domain/rules.py`, `ports/__init__.py`, `ports/repository.py`, `ports/peer_notifier.py`, `application/__init__.py`, `application/config.py`, `application/resume_parser.py`, `application/use_cases.py`, `adapters/__init__.py`, `adapters/file_parser.py`, `adapters/http_clear_fanout.py`, `adapters/db/__init__.py`, `adapters/db/models.py`, `adapters/db/repository.py`, `api/__init__.py`, `api/routes.py`, `api/main.py`, `migrations/alembic.ini`, `migrations/env.py`, `migrations/script.py.mako`, `migrations/versions/0001_initial_profile.py`
+  - `services/profile/tests/`: `__init__.py`, `unit/__init__.py`, `unit/test_profile_domain.py`, `integration/__init__.py`, `integration/test_profile_db.py`, `contract/__init__.py`, `contract/test_profile_contract.py`, `fixtures/{valid_18_bullets.txt,valid_resume.pdf,valid_resume.docx,corrupt_resume.pdf,fake_pdf_text.pdf,empty_resume.txt}`
+  - `contracts/fakes/profile_fake.py` (tightened `ProfileUpdate` validation + added `BulletEdit` / `update_bullets` for `UC-002`)
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
-- **Notes for Downstream Phases:** Once both `PH-03` and `PH-04` are `completed`, Wave 3 (`PH-05`) and `PH-11` are unlocked.
+- **Notes for Downstream Phases:**
+  - User-approved adaptations recorded: (1) `uv.lock` synced via `uv sync --all-packages` with `sqlalchemy[asyncio]==2.1.9`; (2) root `pyproject.toml` `[tool.importlinter]` lists implemented services incrementally (`PH-04`..`PH-16` should add their service module when landing); (3) `API-002` parses `multipart/form-data` with stdlib `email.parser.BytesParser` (zero `python-multipart`); (4) `services/profile/main.py` re-exports `app` from `api/main.py` for `infra/Dockerfile.python`; (5) `test_profile_contract.py` validates against `svc-001-profile.yaml` via `pyyaml` + `httpx` since `schemathesis==3.39.8` conflicts with `fastapi==0.165.0`.
+  - Once both `PH-03` and `PH-04` are `completed`, Wave 3 (`PH-05`) and `PH-11` are unlocked.
