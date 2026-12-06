@@ -16,6 +16,8 @@ dependencies = [
   "prometheus-client==0.21.1",
   "structlog==26.1.0",
   "httpx==0.29.0",
+  "apify-client==2.5.0",
+  "beautifulsoup4==4.15.0",
 ]
 
 [tool.uv.sources]

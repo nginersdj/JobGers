@@ -1,0 +1,32 @@
+[
+  {
+    "id": "li-39001001",
+    "title": "Senior Backend Engineer",
+    "companyName": "Razorpay",
+    "location": "Bangalore",
+    "jobUrl": "https://www.linkedin.com/jobs/view/39001001",
+    "salary": "₹36,00,000 - ₹52,00,000",
+    "descriptionText": "Build scalable payment microservices in Python, FastAPI, and Go at Razorpay Bengaluru.",
+    "postedAt": "2026-03-18"
+  },
+  {
+    "id": "li-39001002",
+    "title": "Staff Software Engineer",
+    "companyName": "Zepto",
+    "location": "Remote (India)",
+    "jobUrl": "https://www.linkedin.com/jobs/view/39001002",
+    "salary": "₹48,00,000 - ₹65,00,000",
+    "descriptionText": "Architect low-latency quick-commerce fulfillment systems across India.",
+    "postedAt": "2026-03-19"
+  },
+  {
+    "id": "li-39001003",
+    "title": "Principal Platform Engineer",
+    "companyName": "Swiggy",
+    "location": "Bengaluru, Karnataka, India",
+    "jobUrl": "https://www.linkedin.com/jobs/view/39001003",
+    "salary": "55,00,000 - 75,00,000 INR",
+    "descriptionText": "Lead multi-region Kubernetes and observability platforms for high-throughput delivery.",
+    "postedAt": "2026-03-20"
+  }
+]

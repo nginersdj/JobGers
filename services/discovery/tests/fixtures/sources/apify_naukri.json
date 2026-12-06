@@ -1,0 +1,32 @@
+[
+  {
+    "jobId": "nk-77001001",
+    "title": "Senior Software Engineer",
+    "companyName": "Flipkart",
+    "location": "Bengaluru",
+    "jdURL": "https://www.naukri.com/job-listings-senior-software-engineer-flipkart-bengaluru-77001001",
+    "salary": "32-45 Lacs PA",
+    "jobDescription": "Design resilient checkout and catalog services in Java and Python for Flipkart.",
+    "experience": "5-8 Yrs"
+  },
+  {
+    "jobId": "nk-77001002",
+    "title": "Staff Backend Engineer",
+    "companyName": "PhonePe",
+    "location": "Remote (India)",
+    "jdURL": "https://www.naukri.com/job-listings-staff-backend-engineer-phonepe-remote-77001002",
+    "salary": "₹45 LPA - ₹60 LPA",
+    "jobDescription": "Scale UPI transaction processing pipelines and distributed storage in India.",
+    "experience": "7-11 Yrs"
+  },
+  {
+    "jobId": "nk-77001003",
+    "title": "Lead Python Engineer",
+    "companyName": "Postman",
+    "location": "Hyderabad",
+    "jdURL": "https://www.naukri.com/job-listings-lead-python-engineer-postman-hyderabad-77001003",
+    "salary": "40,00,000 - 55,00,000 INR",
+    "jobDescription": "Lead API platform developer tooling services with Python and asyncio.",
+    "experience": "6-10 Yrs"
+  }
+]

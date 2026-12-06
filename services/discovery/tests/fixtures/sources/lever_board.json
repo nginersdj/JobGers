@@ -1,0 +1,40 @@
+[
+  {
+    "id": "11111111-2222-3333-4444-555555555555",
+    "text": "Senior Data Platform Engineer",
+    "hostedUrl": "https://jobs.lever.co/cred/11111111-2222-3333-4444-555555555555",
+    "applyUrl": "https://jobs.lever.co/cred/11111111-2222-3333-4444-555555555555/apply",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "Bengaluru",
+      "team": "Data Engineering"
+    },
+    "descriptionPlain": "Own streaming data pipelines in Python and Kafka for India fintech scale.",
+    "salaryRange": {
+      "min": 3800000,
+      "max": 5400000,
+      "currency": "INR",
+      "interval": "per-year"
+    },
+    "createdAt": 1773900000000
+  },
+  {
+    "id": "66666666-7777-8888-9999-000000000000",
+    "text": "Backend Tech Lead",
+    "hostedUrl": "https://jobs.lever.co/cred/66666666-7777-8888-9999-000000000000",
+    "applyUrl": "https://jobs.lever.co/cred/66666666-7777-8888-9999-000000000000/apply",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "Remote (India)",
+      "team": "Payments"
+    },
+    "descriptionPlain": "Lead core ledger microservices and reliability engineering for member rewards.",
+    "salaryRange": {
+      "min": 5000000,
+      "max": 6800000,
+      "currency": "INR",
+      "interval": "per-year"
+    },
+    "createdAt": 1773950000000
+  }
+]
