@@ -1,0 +1,60 @@
+# Python 3.13.3 + uv 0.13.12 + Tectonic 0.17.0 image for pack-service (ADR-008, Tech PRD §6)
+FROM python:3.13.3-slim AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_LINK_MODE=copy \
+    TECTONIC_VERSION=0.17.0 \
+    XDG_CACHE_HOME=/opt/tectonic-cache
+
+COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /usr/local/bin/
+
+ARG SERVICE_NAME=pack
+ARG SERVICE_PORT=8003
+ARG TARGETARCH=amd64
+
+ENV SERVICE_NAME=${SERVICE_NAME} \
+    SERVICE_PORT=${SERVICE_PORT}
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        libfontconfig1 \
+        libgraphite2-3 \
+        libharfbuzz0b \
+        libicu72 \
+        libssl3 \
+    && rm -rf /var/lib/apt/lists/* \
+    && case "${TARGETARCH}" in \
+        amd64) TECTONIC_ARCH="x86_64-unknown-linux-gnu" ;; \
+        arm64) TECTONIC_ARCH="aarch64-unknown-linux-gnu" ;; \
+        *) echo "Unsupported architecture: ${TARGETARCH}" && exit 1 ;; \
+       esac \
+    && curl -fsSL "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC_VERSION}/tectonic-${TECTONIC_VERSION}-${TECTONIC_ARCH}.tar.gz" \
+        | tar -xz -C /usr/local/bin tectonic \
+    && chmod +x /usr/local/bin/tectonic \
+    && mkdir -p "${XDG_CACHE_HOME}" \
+    && printf '\\documentclass{article}\\begin{document}ok\\end{document}\n' > /tmp/warmup.tex \
+    && tectonic --outdir /tmp /tmp/warmup.tex \
+    && rm -f /tmp/warmup.tex /tmp/warmup.pdf
+
+RUN groupadd --system jobgers \
+    && useradd --system --gid jobgers --create-home jobgers \
+    && mkdir -p /app /data \
+    && chown -R jobgers:jobgers /app /data "${XDG_CACHE_HOME}"
+
+WORKDIR /app
+
+COPY pyproject.toml uv.lock ./
+COPY shared ./shared
+COPY contracts ./contracts
+COPY services/${SERVICE_NAME} ./services/${SERVICE_NAME}
+
+RUN uv sync --frozen --no-dev --package "jobgers-${SERVICE_NAME}"
+
+USER jobgers
+
+EXPOSE ${SERVICE_PORT}
+
+CMD ["sh", "-c", "uv run --no-sync uvicorn services.${SERVICE_NAME}.main:app --host 0.0.0.0 --port ${SERVICE_PORT} --workers 1"]

@@ -5,7 +5,7 @@ phase_number: 1
 phase_slug: "01-repo-foundation"
 title: "Monorepo Foundation, Tooling & Local Bundle Infra"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 0
 depends_on: []
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
@@ -16,6 +16,7 @@ owns_paths:
   - "AGENTS.md"
   - "Makefile"
   - "pyproject.toml"
+  - "uv.lock"
   - ".env.example"
   - ".gitignore"
   - ".pre-commit-config.yaml"
@@ -31,12 +32,12 @@ forbidden_paths:
   - "apps/"
 prd_ids_covered: ["NFR-003", "NFR-006", "NFR-008"]
 tech_ids_covered: ["DEC-002", "DEC-003", "DEC-010", "DEC-015", "DEC-016", "DEC-021", "DEC-024", "DEC-025", "DEC-026", "DEC-028", "DEC-030", "INF-001", "INF-002", "INF-003", "SEC-001", "SEC-002", "SEC-008"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-06T19:07:00+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Bootstrap the Jobgers monorepo skeleton, pinned Python/Node toolchain config, hexagonal architecture boundary linters, single-bundle Docker Compose & `bundle-manifest.json`, `tools/new-service` generator, root `AGENTS.md`, and `Makefile` quality gates (`make setup`, `make check`, `make up`, `make down`, `make update`) so every subsequent phase starts from a green, deterministic baseline.
 
@@ -154,11 +155,11 @@ N/A — `/contracts` schemas are created in `PH-02`.
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Create `.gitignore`, `.env.example`, `.pre-commit-config.yaml`, and root `AGENTS.md`.
-- [ ] **T-02:** Create root `pyproject.toml` with pinned tool versions, `ruff`, `pyright` strict, and `import-linter` hexagonal contracts.
-- [ ] **T-03:** Create `infra/docker-compose.yml`, `infra/bundle-manifest.json`, `infra/Dockerfile.python`, and `infra/Dockerfile.pack` (Tectonic `0.17.0`).
-- [ ] **T-04:** Implement `tools/new-service`, `tools/check_licences.py`, and root `Makefile`.
-- [ ] **T-05:** Run all §7.2 verification commands and record evidence in §9.
+- [x] **T-01:** Create `.gitignore`, `.env.example`, `.pre-commit-config.yaml`, and root `AGENTS.md`.
+- [x] **T-02:** Create root `pyproject.toml` with pinned tool versions, `ruff`, `pyright` strict, and `import-linter` hexagonal contracts.
+- [x] **T-03:** Create `infra/docker-compose.yml`, `infra/bundle-manifest.json`, `infra/Dockerfile.python`, and `infra/Dockerfile.pack` (Tectonic `0.17.0`).
+- [x] **T-04:** Implement `tools/new-service`, `tools/check_licences.py`, and root `Makefile`.
+- [x] **T-05:** Run all §7.2 verification commands and record evidence in §9.
 
 ---
 
@@ -188,11 +189,11 @@ make -n check
 ```
 
 ## 7.3 Phase Completion Contract
-- [ ] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
-- [ ] All §7.2 verification commands exit `0`
-- [ ] Every file created/modified is strictly within `owns_paths`; zero edits in `forbidden_paths`
-- [ ] Zero unlisted dependencies introduced; `.env.example` documents all config keys with safe defaults
-- [ ] `infra/docker-compose.yml` binds strictly to `127.0.0.1` with isolated per-service volume mounts
+- [x] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
+- [x] All §7.2 verification commands exit `0`
+- [x] Every file created/modified is strictly within `owns_paths`; zero edits in `forbidden_paths`
+- [x] Zero unlisted dependencies introduced; `.env.example` documents all config keys with safe defaults
+- [x] `infra/docker-compose.yml` binds strictly to `127.0.0.1` with isolated per-service volume mounts
 
 ---
 
@@ -210,14 +211,39 @@ make -n check
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-06T19:07:00+05:30`
+- **Completed By:** `phase-exec-team` (Developer + Tester + QC, 12/12 PASS in Round 1)
+- **Git Commit / Diff Ref:** `local-verified` (uncommitted working tree on top of `39fb8b8`, ready for user review & commit)
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, summary>`
+  - `uv run ruff format --check tools/` → `exit 0` (`1 file already formatted`)
+  - `uv run ruff check tools/` → `exit 0` (`All checks passed!`)
+  - `uv run pyright tools/` → `exit 0` (`0 errors, 0 warnings, 0 informations`)
+  - `docker compose -f infra/docker-compose.yml config --quiet` → `exit 0` (valid Compose v2 YAML, strict `127.0.0.1` bindings)
+  - `python3 -c "import json; json.load(open('infra/bundle-manifest.json'))"` → `exit 0` (valid JSON manifest)
+  - `python3 tools/check_licences.py` → `exit 0` (`All installed Python distributions satisfy the Jobgers SPDX licence allow-list.`)
+  - `python3 tools/check_licences.py --check-licence GPL-3.0` → `exit 1` (negative test: blocks disallowed GPL licence)
+  - `python3 tools/new-service --help` → `exit 0` (clean usage output)
+  - `make -n check` → `exit 0` (dry-run verified)
+  - `python3 /tmp/jobgers-ph01-verify/test_ph01.py` → `exit 0` (`6 passed, 0 failed`: `SEC-001`, `DEC-030`, `SEC-002`, `SEC-008`, `T-04`, `DEC-024`)
 - **Files Created / Modified:**
-  - `<list>`
+  - `AGENTS.md` (37 LOC)
+  - `Makefile` (60 LOC)
+  - `pyproject.toml` (134 LOC)
+  - `uv.lock` (user-approved lockfile generated via `uv sync` with CPython `3.13.3`)
+  - `.env.example` (61 LOC)
+  - `.gitignore` (38 LOC)
+  - `.pre-commit-config.yaml` (32 LOC)
+  - `infra/docker-compose.yml` (189 LOC)
+  - `infra/bundle-manifest.json` (97 LOC)
+  - `infra/Dockerfile.python` (34 LOC)
+  - `infra/Dockerfile.pack` (60 LOC)
+  - `tools/new-service` (144 LOC, executable)
+  - `tools/check_licences.py` (208 LOC, stdlib-only)
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
-- **Notes for Downstream Phases:** Confirm `uv` workspace root and `import-linter` contract names before `PH-02` adds `shared/` and `contracts/`.
+- **Notes for Downstream Phases:**
+  - Confirm `uv` workspace root (`shared/*`, `services/*`) and `import-linter` contract names before `PH-02` adds `shared/` and `contracts/`.
+  - `uv.lock` was generated using local `uv 0.13.5` with Python `3.13.3` and all exact Tech PRD §6 dev tool pins (`ruff==0.16.0`, `pyright==1.1.414`, `import-linter==2.11.0`, `pip-audit==2.9.0`, `pre-commit==4.2.0`, `pytest==9.2.0`, `pytest-asyncio==1.5.0`).
+  - `infra/Dockerfile.python` runs `uvicorn services.${SERVICE_NAME}.main:app`; when `PH-10` implements `email-sync`, normalize hyphens to underscores (e.g., `SERVICE_MODULE=email_sync`).
+  - `tools/new-service` emits `[tool.hatch.build.targets.wheel] packages = ["{pkg_name}"]` while scaffolding layers directly inside `services/<name>/`; `PH-03+` should align wheel package paths if building service wheels with Hatchling.

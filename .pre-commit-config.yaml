@@ -1,0 +1,32 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: check-yaml
+      - id: check-json
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.0
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: forbid-env-files
+        name: Block committing .env secret files (SEC-002)
+        entry: "bash -c 'for f in \"$@\"; do case \"$f\" in *.env|.env|.env.*) if [ \"$f\" != \".env.example\" ]; then echo \"Refusing to commit secret file: $f\"; exit 1; fi;; esac; done' --"
+        language: system
+        pass_filenames: true
+      - id: scan-hardcoded-secrets
+        name: Scan staged files for API keys and tokens (SEC-002)
+        entry: "python3 -c 'import re, sys; pat = re.compile(r\"(sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}|apify_api_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{36})\"); bad = [f for f in sys.argv[1:] if pat.search(open(f, errors=\"ignore\").read())]; sys.exit(1 if bad and print(\"Potential secret detected in:\", bad) is None else 0)'"
+        language: system
+        types: [text]
+        exclude: "^\\.pre-commit-config\\.yaml$"

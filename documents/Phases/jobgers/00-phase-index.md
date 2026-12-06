@@ -4,14 +4,14 @@ product_name: "Jobgers"
 version: 0.1
 status: ready-for-execution # draft | needs-input | ready-for-execution | in-progress | completed
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-06
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
 upstream_non_tech_prd: "documents/PRD-Non-Tech/jobgers-PRD.md"
 phases_dir: "documents/Phases/jobgers"
 scope_mode: "full" # mvp-only | mvp-plus-next | full
 counts:
   total_phases: 17
-  completed_phases: 0
+  completed_phases: 1
   parallel_waves: 11
   open_questions: 0
 blocking_questions: []
@@ -40,7 +40,7 @@ blocking_questions: []
 
 | Phase ID | File | Wave | Depends On | Primary Scope (SVC / Area) | Est. Files | Status | Completed At | Evidence Commit |
 |---|---|---:|---|---|---:|---|---|---|
-| `PH-01` | [01-repo-foundation.md](./01-repo-foundation.md) | 0 | `None` | Monorepo skeleton, `AGENTS.md`, `Makefile`, pins, `infra/`, `tools/new-service`, CI gates | 18 | `pending` | — | — |
+| `PH-01` | [01-repo-foundation.md](./01-repo-foundation.md) | 0 | `None` | Monorepo skeleton, `AGENTS.md`, `Makefile`, pins, `infra/`, `tools/new-service`, CI gates | 18 | `completed` | `2026-12-06` | `local-verified` |
 | `PH-02` | [02-shared-contracts.md](./02-shared-contracts.md) | 1 | `PH-01` | `shared/jobgers_shared`, `/contracts/openapi`, `/contracts/events`, `/contracts/ports/tests`, `/contracts/fakes` | 22 | `pending` | — | — |
 | `PH-03` | [03-profile-service.md](./03-profile-service.md) | 2 | `PH-02` | `SVC-001` (`DB-001`, `API-001..003`, `EVT-007` clear saga, `FR-001`, `FR-009.AC2`) | 18 | `pending` | — | — |
 | `PH-04` | [04-notification-service.md](./04-notification-service.md) | 2 | `PH-02` | `SVC-006` (`DB-006`, `API-013`, `COM-001..005` caps, `FR-009.AC1`) | 14 | `pending` | — | — |

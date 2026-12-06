@@ -1,0 +1,97 @@
+{
+  "bundle_version": "0.1.0",
+  "schema_version": "1.0.0",
+  "compatibility_policy": "v1.(N-1)",
+  "ui": { "name": "web-ui", "version": "0.1.0", "port": 3000, "url": "http://127.0.0.1:3000" },
+  "services": {
+    "SVC-001": {
+      "id": "SVC-001", "name": "profile-service", "version": "0.1.0",
+      "port": 8001, "url": "http://127.0.0.1:8001",
+      "healthz": "/healthz", "readyz": "/readyz", "events_endpoint": "/internal/events",
+      "profile": "core", "depends_on": []
+    },
+    "SVC-002": {
+      "id": "SVC-002", "name": "discovery-service", "version": "0.1.0",
+      "port": 8002, "url": "http://127.0.0.1:8002",
+      "healthz": "/healthz", "readyz": "/readyz", "events_endpoint": "/internal/events",
+      "profile": "core", "depends_on": ["SVC-001"]
+    },
+    "SVC-003": {
+      "id": "SVC-003", "name": "pack-service", "version": "0.1.0",
+      "port": 8003, "url": "http://127.0.0.1:8003",
+      "healthz": "/healthz", "readyz": "/readyz", "events_endpoint": "/internal/events",
+      "profile": "core", "depends_on": ["SVC-001", "SVC-002"]
+    },
+    "SVC-004": {
+      "id": "SVC-004", "name": "tracker-service", "version": "0.1.0",
+      "port": 8004, "url": "http://127.0.0.1:8004",
+      "healthz": "/healthz", "readyz": "/readyz", "events_endpoint": "/internal/events",
+      "profile": "core", "depends_on": []
+    },
+    "SVC-005": {
+      "id": "SVC-005", "name": "email-sync-service", "version": "0.1.0",
+      "port": 8005, "url": "http://127.0.0.1:8005",
+      "healthz": "/healthz", "readyz": "/readyz", "events_endpoint": "/internal/events",
+      "profile": "core", "depends_on": ["SVC-004"]
+    },
+    "SVC-006": {
+      "id": "SVC-006", "name": "notification-service", "version": "0.1.0",
+      "port": 8006, "url": "http://127.0.0.1:8006",
+      "healthz": "/healthz", "readyz": "/readyz", "events_endpoint": "/internal/events",
+      "profile": "core", "depends_on": []
+    },
+    "SVC-007": {
+      "id": "SVC-007", "name": "outreach-service", "version": "0.1.0",
+      "port": 8007, "url": "http://127.0.0.1:8007",
+      "healthz": "/healthz", "readyz": "/readyz", "events_endpoint": "/internal/events",
+      "profile": "next", "depends_on": ["SVC-001", "SVC-004"]
+    }
+  },
+  "events": {
+    "EVT-001": {
+      "type": "discovery.fetch_completed.v1",
+      "producers": ["SVC-002"],
+      "subscribers": [{ "service_id": "SVC-006", "url": "http://127.0.0.1:8006/internal/events" }]
+    },
+    "EVT-002": {
+      "type": "discovery.job_approved.v1",
+      "producers": ["SVC-002"],
+      "subscribers": [{ "service_id": "SVC-003", "url": "http://127.0.0.1:8003/internal/events" }]
+    },
+    "EVT-003": {
+      "type": "email.status_detected.v1",
+      "producers": ["SVC-005"],
+      "subscribers": [
+        { "service_id": "SVC-004", "url": "http://127.0.0.1:8004/internal/events" },
+        { "service_id": "SVC-006", "url": "http://127.0.0.1:8006/internal/events" }
+      ]
+    },
+    "EVT-004": {
+      "type": "email.ambiguous_flagged.v1",
+      "producers": ["SVC-005"],
+      "subscribers": [{ "service_id": "SVC-006", "url": "http://127.0.0.1:8006/internal/events" }]
+    },
+    "EVT-005": {
+      "type": "tracker.silent_followup_due.v1",
+      "producers": ["SVC-004"],
+      "subscribers": [{ "service_id": "SVC-006", "url": "http://127.0.0.1:8006/internal/events" }]
+    },
+    "EVT-006": {
+      "type": "system.integration_issue.v1",
+      "producers": ["SVC-002", "SVC-005"],
+      "subscribers": [{ "service_id": "SVC-006", "url": "http://127.0.0.1:8006/internal/events" }]
+    },
+    "EVT-007": {
+      "type": "workspace.data_clear_requested.v1",
+      "producers": ["SVC-001"],
+      "subscribers": [
+        { "service_id": "SVC-002", "url": "http://127.0.0.1:8002/internal/events" },
+        { "service_id": "SVC-003", "url": "http://127.0.0.1:8003/internal/events" },
+        { "service_id": "SVC-004", "url": "http://127.0.0.1:8004/internal/events" },
+        { "service_id": "SVC-005", "url": "http://127.0.0.1:8005/internal/events" },
+        { "service_id": "SVC-006", "url": "http://127.0.0.1:8006/internal/events" },
+        { "service_id": "SVC-007", "url": "http://127.0.0.1:8007/internal/events" }
+      ]
+    }
+  }
+}

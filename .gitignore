@@ -1,0 +1,38 @@
+# Environment & secrets (SEC-002)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Local user data, SQLite DBs, blobs, logs & backups (INF-002, NFR-003)
+data/
+data-staging/
+debug-bundle-*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node / Frontend
+node_modules/
+apps/web-ui/dist/
+apps/web-ui/.vite/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

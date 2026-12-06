@@ -1,0 +1,189 @@
+# Jobgers Single-Bundle Local Compose (INF-001, INF-002, DEC-028, SEC-001)
+# All host ports bind STRICTLY to 127.0.0.1 (never 0.0.0.0).
+# Each service mounts ONLY its own isolated ./data/<service> subfolder.
+
+x-logging: &default-logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+x-env-file: &default-env-file
+  - { path: ../.env, required: false }
+
+x-healthcheck-timing: &healthcheck-timing
+  interval: 10s
+  timeout: 3s
+  retries: 5
+  start_period: 10s
+
+x-service-common: &service-common
+  env_file: *default-env-file
+  deploy:
+    resources:
+      limits: { cpus: "0.50", memory: 256M }
+  logging: *default-logging
+  restart: unless-stopped
+
+services:
+  web-ui:
+    <<: *service-common
+    build: { context: ../apps/web-ui, dockerfile: Dockerfile }
+    ports: ["127.0.0.1:${WEB_UI_PORT:-3000}:3000"]
+    environment:
+      - PROFILE_SERVICE_URL=http://profile-service:8001
+      - DISCOVERY_SERVICE_URL=http://discovery-service:8002
+      - PACK_SERVICE_URL=http://pack-service:8003
+      - TRACKER_SERVICE_URL=http://tracker-service:8004
+      - EMAIL_SERVICE_URL=http://email-sync-service:8005
+      - NOTIFICATION_SERVICE_URL=http://notification-service:8006
+      - OUTREACH_SERVICE_URL=http://outreach-service:8007
+    depends_on:
+      profile-service: { condition: service_healthy }
+      discovery-service: { condition: service_healthy }
+      pack-service: { condition: service_healthy }
+      tracker-service: { condition: service_healthy }
+      email-sync-service: { condition: service_healthy }
+      notification-service: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 128M }
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1 || exit 1"]
+
+  profile-service:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.python
+      args: { SERVICE_NAME: profile, SERVICE_PORT: "8001" }
+    ports: ["127.0.0.1:${PROFILE_SERVICE_PORT:-8001}:8001"]
+    environment:
+      - SERVICE_NAME=profile
+      - SERVICE_PORT=8001
+      - PROFILE_DB_PATH=/data/profile/service.db
+      - PROFILE_BLOB_DIR=/data/blobs/profile
+    volumes:
+      - "${JOBGERS_DATA_DIR:-./data}/profile:/data/profile"
+      - "${JOBGERS_DATA_DIR:-./data}/blobs/profile:/data/blobs/profile"
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "python3", "-c", "import urllib.request; [urllib.request.urlopen(f'http://127.0.0.1:8001/{p}', timeout=2) for p in ('healthz', 'readyz')]"]
+
+  discovery-service:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.python
+      args: { SERVICE_NAME: discovery, SERVICE_PORT: "8002" }
+    ports: ["127.0.0.1:${DISCOVERY_SERVICE_PORT:-8002}:8002"]
+    environment:
+      - SERVICE_NAME=discovery
+      - SERVICE_PORT=8002
+      - DISCOVERY_DB_PATH=/data/discovery/service.db
+    volumes:
+      - "${JOBGERS_DATA_DIR:-./data}/discovery:/data/discovery"
+    depends_on:
+      profile-service: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "python3", "-c", "import urllib.request; [urllib.request.urlopen(f'http://127.0.0.1:8002/{p}', timeout=2) for p in ('healthz', 'readyz')]"]
+
+  pack-service:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.pack
+      args: { SERVICE_NAME: pack, SERVICE_PORT: "8003" }
+    ports: ["127.0.0.1:${PACK_SERVICE_PORT:-8003}:8003"]
+    environment:
+      - SERVICE_NAME=pack
+      - SERVICE_PORT=8003
+      - PACK_DB_PATH=/data/pack/service.db
+      - PACK_BLOB_DIR=/data/blobs/pack
+    volumes:
+      - "${JOBGERS_DATA_DIR:-./data}/pack:/data/pack"
+      - "${JOBGERS_DATA_DIR:-./data}/blobs/pack:/data/blobs/pack"
+    depends_on:
+      profile-service: { condition: service_healthy }
+      discovery-service: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { cpus: "1.00", memory: 1024M }
+    healthcheck:
+      <<: *healthcheck-timing
+      start_period: 15s
+      test: ["CMD", "python3", "-c", "import urllib.request; [urllib.request.urlopen(f'http://127.0.0.1:8003/{p}', timeout=2) for p in ('healthz', 'readyz')]"]
+
+  tracker-service:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.python
+      args: { SERVICE_NAME: tracker, SERVICE_PORT: "8004" }
+    ports: ["127.0.0.1:${TRACKER_SERVICE_PORT:-8004}:8004"]
+    environment:
+      - SERVICE_NAME=tracker
+      - SERVICE_PORT=8004
+      - TRACKER_DB_PATH=/data/tracker/service.db
+    volumes:
+      - "${JOBGERS_DATA_DIR:-./data}/tracker:/data/tracker"
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "python3", "-c", "import urllib.request; [urllib.request.urlopen(f'http://127.0.0.1:8004/{p}', timeout=2) for p in ('healthz', 'readyz')]"]
+
+  email-sync-service:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.python
+      args: { SERVICE_NAME: email-sync, SERVICE_PORT: "8005" }
+    ports: ["127.0.0.1:${EMAIL_SERVICE_PORT:-8005}:8005"]
+    environment:
+      - SERVICE_NAME=email-sync
+      - SERVICE_PORT=8005
+      - EMAIL_DB_PATH=/data/email-sync/service.db
+    volumes:
+      - "${JOBGERS_DATA_DIR:-./data}/email-sync:/data/email-sync"
+    depends_on:
+      tracker-service: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "python3", "-c", "import urllib.request; [urllib.request.urlopen(f'http://127.0.0.1:8005/{p}', timeout=2) for p in ('healthz', 'readyz')]"]
+
+  notification-service:
+    <<: *service-common
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.python
+      args: { SERVICE_NAME: notification, SERVICE_PORT: "8006" }
+    ports: ["127.0.0.1:${NOTIFICATION_SERVICE_PORT:-8006}:8006"]
+    environment:
+      - SERVICE_NAME=notification
+      - SERVICE_PORT=8006
+      - NOTIFICATION_DB_PATH=/data/notification/service.db
+    volumes:
+      - "${JOBGERS_DATA_DIR:-./data}/notification:/data/notification"
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "python3", "-c", "import urllib.request; [urllib.request.urlopen(f'http://127.0.0.1:8006/{p}', timeout=2) for p in ('healthz', 'readyz')]"]
+
+  outreach-service:
+    <<: *service-common
+    profiles: ["next"]
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.python
+      args: { SERVICE_NAME: outreach, SERVICE_PORT: "8007" }
+    ports: ["127.0.0.1:${OUTREACH_SERVICE_PORT:-8007}:8007"]
+    environment:
+      - SERVICE_NAME=outreach
+      - SERVICE_PORT=8007
+      - OUTREACH_DB_PATH=/data/outreach/service.db
+    volumes:
+      - "${JOBGERS_DATA_DIR:-./data}/outreach:/data/outreach"
+    depends_on:
+      profile-service: { condition: service_healthy }
+      tracker-service: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck-timing
+      test: ["CMD", "python3", "-c", "import urllib.request; [urllib.request.urlopen(f'http://127.0.0.1:8007/{p}', timeout=2) for p in ('healthz', 'readyz')]"]
