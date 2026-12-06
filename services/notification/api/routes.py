@@ -204,16 +204,16 @@ async def list_notifications(
 
 
 @router.patch(
-    "/v1/notifications/{notification_id}/dismiss",
+    "/v1/notifications/{id}/dismiss",
     response_model=NotificationDTO,
     tags=["notifications"],
 )
 async def dismiss_notification(
-    notification_id: str,
+    id: str,
     service: ServiceDep,
 ) -> NotificationDTO:
     """API-013: Dismiss a single notification."""
-    dismissed = await service.dismiss_notification(notification_id)
+    dismissed = await service.dismiss_notification(id)
     return _to_notification_dto(dismissed)
 
 

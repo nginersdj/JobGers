@@ -215,19 +215,17 @@ uv run pytest services/notification/tests/ --cov=services/notification/domain --
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `2026-12-06T21:40:00+05:30`
-- **Completed By:** `phase-exec-team` (`phase-qc` 12/12 PASS in Round 1)
-- **Git Commit / Diff Ref:** `local-verified` (uncommitted working tree, ready for user review & commit)
+- **Completed At:** `2026-12-06T21:52:00+05:30`
+- **Completed By:** `phase-exec-team` (`phase-qc` 12/12 PASS in Round 1 + final gap-closure verification)
+- **Git Commit / Diff Ref:** `30fae01` + working tree updates (`uv.lock`, `{id}` OpenAPI route alignment, §9 evidence) ready for user review & commit
 - **Commands Executed & Results:**
-  - `uv run --no-sync ruff format --check services/notification/ contracts/fakes/notification_fake.py` → `exit 0` (`28 files already formatted`)
-  - `uv run --no-sync ruff check services/notification/ contracts/fakes/notification_fake.py` → `exit 0` (`All checks passed!`)
-  - `uv run --no-sync pyright services/notification/ contracts/fakes/notification_fake.py` → `exit 0` (`0 errors, 0 warnings, 0 informations`)
-  - `uv run --no-sync lint-imports` → `exit 0` (`Analyzed 100 files, 257 dependencies. Contracts: 3 kept, 0 broken.`)
-  - `uv run --no-sync pytest services/notification/tests/ --cov=services/notification/domain --cov=services/notification/application --cov-report=term-missing --cov-fail-under=85` → `exit 0` (`12 passed, 0 failed, 1 warning in 1.15s`; coverage `99.63%` across `domain/` + `application/`)
-  - `uv run --no-sync pytest` → `exit 0` (`92 passed, 0 failed, 6 warnings in 1.59s` across `services/notification/`, `services/profile/`, `shared/`, `contracts/ports/tests/`)
-  - `uv run --no-sync python tools/check_licences.py` → `exit 0` (`All installed Python distributions satisfy the Jobgers SPDX licence allow-list.`)
+  - `uv lock && uv sync --all-packages --frozen` → `exit 0` (`Added jobgers-notification v0.1.0` to `uv.lock`)
+  - `make check` (`ruff format --check`, `ruff check`, `pyright`, `lint-imports`, `pytest`, `pip-audit`, `tools/check_licences.py`) → `exit 0` (`81 files already formatted`, `0` pyright errors, `3/3` import-linter contracts kept, `92 passed` in `1.70s`, `pip-audit` `No known vulnerabilities found`, SPDX allow-list verified)
+  - `uv run pytest services/notification/tests/ --cov=services/notification/domain --cov=services/notification/application --cov-report=term-missing --cov-fail-under=85` → `exit 0` (`12 passed, 0 failed` in `1.17s`; coverage `99.63%` across `domain/` + `application/`)
+  - `uv sync --frozen --no-dev --package jobgers-notification --dry-run` → `exit 0` (Dockerfile frozen package sync verified)
+  - Live `uvicorn services.notification.main:app --host 127.0.0.1 --port 8006` smoke test → `exit 0` (`/healthz`, `/readyz`, `/v1/notifications`, and `/openapi.json` exact `/v1/notifications/{id}/dismiss` path verified)
 - **Files Created / Modified:**
-  - Root (user-approved exceptions): `pyproject.toml` (added `services.notification` to `[tool.importlinter]` contracts), `.env.example` (added `NOTIFICATION_PORT=8006` and `NOTIFICATION_RETENTION_DAYS=90`)
+  - Root (user-approved exceptions): `pyproject.toml` (added `services.notification` to `[tool.importlinter]` contracts), `.env.example` (added `NOTIFICATION_PORT=8006` and `NOTIFICATION_RETENTION_DAYS=90`), `uv.lock` (registered workspace package `jobgers-notification==0.1.0`)
   - `services/notification/`: `SPEC.md`, `pyproject.toml`, `__init__.py`, `main.py`, `domain/__init__.py`, `domain/entities.py`, `domain/rules.py`, `ports/__init__.py`, `ports/repository.py`, `application/__init__.py`, `application/config.py`, `application/use_cases.py`, `adapters/__init__.py`, `adapters/db/__init__.py`, `adapters/db/models.py`, `adapters/db/repository.py`, `api/__init__.py`, `api/routes.py`, `api/main.py`, `migrations/alembic.ini`, `migrations/env.py`, `migrations/script.py.mako`, `migrations/versions/0001_initial_notification.py`
   - `services/notification/tests/`: `__init__.py`, `unit/__init__.py`, `unit/test_notification_rules.py`, `integration/__init__.py`, `integration/test_notification_db.py`, `contract/__init__.py`, `contract/test_notification_contract.py`
   - `contracts/fakes/notification_fake.py` (added `ingest_event` with `COM-001`–`COM-005` & `EVT-007` parity and `InMemoryNotificationClient = NotificationFake` alias)
@@ -237,4 +235,4 @@ uv run pytest services/notification/tests/ --cov=services/notification/domain --
 - **Notes for Downstream Phases:**
   - Both `PH-03` and `PH-04` are now `completed`, unlocking **Wave 3 (`PH-05` `05-discovery-core.md`)** and **`PH-11` (`11-web-shell.md`)**.
   - `POST /internal/events` accepts both `OutboxEvent` envelopes (`LocalHttpOutboxAdapter`) and flat `EVT-007` payloads (`SVC-001`'s `HttpDataClearFanout`) with `v1.(N-1)` additive extra fields allowed.
-  - Non-blocking note: `services/notification/api/routes.py` names the dismiss path param `{notification_id}` while OpenAPI uses `{id}` (identical on the wire; `Path(alias="id")` can align literal spec keys if needed in `PH-15`).
+  - `/v1/notifications/{id}/dismiss` in `services/notification/api/routes.py` matches `contracts/openapi/svc-006-notification.yaml` verbatim (no `PH-15` workaround needed).
