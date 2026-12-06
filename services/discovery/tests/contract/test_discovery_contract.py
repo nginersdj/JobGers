@@ -25,6 +25,14 @@ from contracts.fakes.discovery_fake import (
     InMemoryDiscoveryClient,
 )
 from contracts.fakes.profile_fake import ProfileFake
+from services.discovery.adapters.sources import (
+    ApifyLinkedInAdapter,
+    ApifyNaukriAdapter,
+    AshbyApiAdapter,
+    CareerPageHtmlAdapter,
+    GreenhouseApiAdapter,
+    LeverApiAdapter,
+)
 from services.discovery.api.main import create_app
 from services.discovery.application.config import DiscoverySettings
 from services.discovery.application.use_cases import DiscoveryService
@@ -609,3 +617,29 @@ def test_discovery_fake_and_in_memory_client_contract_parity() -> None:
     fresh_fake.clear_data()
     assert fresh_fake.list_sources_paginated().items == []
     assert fresh_fake.list_jobs().items == []
+
+
+def test_PORT_002_create_app_wires_fake_and_live_source_registries(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Composition root selects RecordedFixtureJobSource (fake) or real adapters (live)."""
+    monkeypatch.setenv("DISCOVERY_DB_PATH", str(tmp_path / "wiring_discovery.db"))
+    monkeypatch.setenv("JOBGERS_SESSION_SECRET", SESSION_SECRET)
+
+    monkeypatch.delenv("DISCOVERY_SOURCE_MODE", raising=False)
+    fake_app = create_app(DiscoverySettings(), auto_create_tables=False)
+    fake_registry = cast(JobSourceRegistry, fake_app.state.source_registry)
+    assert fake_registry.supported_types() == ALL_SOURCE_TYPES
+    assert isinstance(fake_registry.resolve("greenhouse"), RecordedFixtureJobSource)
+
+    monkeypatch.setenv("DISCOVERY_SOURCE_MODE", "live")
+    live_app = create_app(DiscoverySettings(), auto_create_tables=False)
+    live_registry = cast(JobSourceRegistry, live_app.state.source_registry)
+    assert live_registry.supported_types() == ALL_SOURCE_TYPES
+    assert isinstance(live_registry.resolve("apify_linkedin"), ApifyLinkedInAdapter)
+    assert isinstance(live_registry.resolve("apify_naukri"), ApifyNaukriAdapter)
+    assert isinstance(live_registry.resolve("greenhouse"), GreenhouseApiAdapter)
+    assert isinstance(live_registry.resolve("lever"), LeverApiAdapter)
+    assert isinstance(live_registry.resolve("ashby"), AshbyApiAdapter)
+    assert isinstance(live_registry.resolve("career_page"), CareerPageHtmlAdapter)

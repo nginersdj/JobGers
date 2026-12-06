@@ -228,4 +228,4 @@ uv run pytest contracts/ports/tests/test_job_source_contract.py services/discove
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
-- **Notes for Downstream Phases:** Completes `SVC-002` `PORT-002` connectors (`INT-002`..`INT-004`) end-to-end and unblocks `PH-12` (`12-feed-ui.md`) once `PH-11` is also `completed`. Per user decision during PH-06 planning, `services/discovery/api/main.py` remains untouched (`RecordedFixtureJobSource` default for local test/dev safety); import and wire `build_job_source_registry(...)` from `services/discovery/adapters/sources/__init__.py` in `main.py` when enabling live connectors.
+- **Notes for Downstream Phases:** Completes `SVC-002` `PORT-002` connectors (`INT-002`..`INT-004`) end-to-end and unblocks `PH-12` (`12-feed-ui.md`) once `PH-11` is also `completed`. `services/discovery/api/main.py` wires `build_job_source_registry(...)` when `DISCOVERY_SOURCE_MODE=live` and safely defaults to `RecordedFixtureJobSource()` when `DISCOVERY_SOURCE_MODE=fake` (documented in `.env.example` and `services/discovery/SPEC.md`).

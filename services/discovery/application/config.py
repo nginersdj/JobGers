@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -61,6 +63,10 @@ class DiscoverySettings(BaseSettings):
         ge=0,
         le=5,
         validation_alias="DISCOVERY_SOURCE_MAX_RETRIES",
+    )
+    discovery_source_mode: Literal["fake", "live"] = Field(
+        default="fake",
+        validation_alias="DISCOVERY_SOURCE_MODE",
     )
     profile_service_url: str = Field(
         default="http://127.0.0.1:8001",

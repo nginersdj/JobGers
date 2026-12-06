@@ -21,6 +21,7 @@ from services.discovery.adapters.db.repository import (
     SqlAlchemyDiscoveryRepository,
     create_sqlite_engine,
 )
+from services.discovery.adapters.sources import build_job_source_registry
 from services.discovery.api.routes import (
     DISCOVERY_REQUEST_COUNT,
     DISCOVERY_REQUEST_LATENCY,
@@ -76,6 +77,11 @@ def create_app(
     )
     if source_registry is not None:
         resolved_registry = source_registry
+    elif cfg.discovery_source_mode == "live":
+        resolved_registry = build_job_source_registry(
+            timeout_seconds=cfg.discovery_source_timeout_seconds,
+            max_retries=cfg.discovery_source_max_retries,
+        )
     else:
         resolved_registry = JobSourceRegistry()
         resolved_registry.register(RecordedFixtureJobSource())
