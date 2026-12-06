@@ -5,7 +5,7 @@ phase_number: 4
 phase_slug: "04-notification-service"
 title: "SVC-006 In-Product Notification Service"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 2
 depends_on: ["PH-02"]
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
@@ -27,12 +27,12 @@ forbidden_paths:
   - "apps/"
 prd_ids_covered: ["FR-009", "COM-001", "COM-002", "COM-003", "COM-004", "COM-005", "NFR-001", "NFR-003"]
 tech_ids_covered: ["SVC-006", "DB-006", "API-013", "EVT-001", "EVT-003", "EVT-004", "EVT-005", "EVT-006", "EVT-007", "PORT-007", "SEC-001", "SEC-005"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-06T21:40:00+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Implement `SVC-006` (`notification-service`) on `127.0.0.1:8006` with its isolated SQLite WAL database (`DB-006`), idempotent event consumer (`/internal/events`) for `EVT-001`, `EVT-003`–`EVT-007`, strict PRD frequency caps (`COM-001`–`COM-005`), and `API-013` list/read-all/dismiss endpoints with zero outbound email/SMS. Runs in parallel with `PH-03` (`03-profile-service.md`).
 
@@ -159,11 +159,11 @@ contracts/fakes/notification_fake.py # Updated InMemoryNotificationClient
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Scaffold `services/notification/` and write `SPEC.md` + `pyproject.toml`.
-- [ ] **T-02:** Implement `domain/` entities & `COM-001`–`COM-005` rules + `application/` use cases (`UC-015`–`UC-016`).
-- [ ] **T-03:** Implement `DB-006` SQLAlchemy models, Alembic migration, repository, and `api/` routes + `main.py`.
-- [ ] **T-04:** Write unit, integration, and contract tests (`test_FR009_*`, `test_COM001_*`..`test_COM005_*`) and update `contracts/fakes/notification_fake.py`.
-- [ ] **T-05:** Run all §7.2 verification commands and record evidence in §9.
+- [x] **T-01:** Scaffold `services/notification/` and write `SPEC.md` + `pyproject.toml`.
+- [x] **T-02:** Implement `domain/` entities & `COM-001`–`COM-005` rules + `application/` use cases (`UC-015`–`UC-016`).
+- [x] **T-03:** Implement `DB-006` SQLAlchemy models, Alembic migration, repository, and `api/` routes + `main.py`.
+- [x] **T-04:** Write unit, integration, and contract tests (`test_FR009_*`, `test_COM001_*`..`test_COM005_*`) and update `contracts/fakes/notification_fake.py`.
+- [x] **T-05:** Run all §7.2 verification commands and record evidence in §9.
 
 ---
 
@@ -192,12 +192,12 @@ uv run pytest services/notification/tests/ --cov=services/notification/domain --
 ```
 
 ## 7.3 Phase Completion Contract (Tech PRD §17.3 `SVC-006`)
-- [ ] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
-- [ ] `UC-015`–`UC-016`, `FR-009.AC1`, and `COM-001`–`COM-005` frequency limits mapped to passing tests
-- [ ] `API-013` and `EVT-001`/`003`–`007` (`v1.(N-1)`) contract tests green
-- [ ] Passes isolation tests with all producers faked; starts on `127.0.0.1:8006` with own `DB-006`
-- [ ] List/dismiss latency `<200 ms`; `import-linter`, `ruff`, `pyright` strict pass; coverage ≥ 85%
-- [ ] `services/notification/SPEC.md` and `contracts/fakes/notification_fake.py` updated
+- [x] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
+- [x] `UC-015`–`UC-016`, `FR-009.AC1`, and `COM-001`–`COM-005` frequency limits mapped to passing tests
+- [x] `API-013` and `EVT-001`/`003`–`007` (`v1.(N-1)`) contract tests green
+- [x] Passes isolation tests with all producers faked; starts on `127.0.0.1:8006` with own `DB-006`
+- [x] List/dismiss latency `<200 ms`; `import-linter`, `ruff`, `pyright` strict pass; coverage ≥ 85%
+- [x] `services/notification/SPEC.md` and `contracts/fakes/notification_fake.py` updated
 
 ---
 
@@ -215,14 +215,26 @@ uv run pytest services/notification/tests/ --cov=services/notification/domain --
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-06T21:40:00+05:30`
+- **Completed By:** `phase-exec-team` (`phase-qc` 12/12 PASS in Round 1)
+- **Git Commit / Diff Ref:** `local-verified` (uncommitted working tree, ready for user review & commit)
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, passed/failed counts, coverage %>`
+  - `uv run --no-sync ruff format --check services/notification/ contracts/fakes/notification_fake.py` → `exit 0` (`28 files already formatted`)
+  - `uv run --no-sync ruff check services/notification/ contracts/fakes/notification_fake.py` → `exit 0` (`All checks passed!`)
+  - `uv run --no-sync pyright services/notification/ contracts/fakes/notification_fake.py` → `exit 0` (`0 errors, 0 warnings, 0 informations`)
+  - `uv run --no-sync lint-imports` → `exit 0` (`Analyzed 100 files, 257 dependencies. Contracts: 3 kept, 0 broken.`)
+  - `uv run --no-sync pytest services/notification/tests/ --cov=services/notification/domain --cov=services/notification/application --cov-report=term-missing --cov-fail-under=85` → `exit 0` (`12 passed, 0 failed, 1 warning in 1.15s`; coverage `99.63%` across `domain/` + `application/`)
+  - `uv run --no-sync pytest` → `exit 0` (`92 passed, 0 failed, 6 warnings in 1.59s` across `services/notification/`, `services/profile/`, `shared/`, `contracts/ports/tests/`)
+  - `uv run --no-sync python tools/check_licences.py` → `exit 0` (`All installed Python distributions satisfy the Jobgers SPDX licence allow-list.`)
 - **Files Created / Modified:**
-  - `<list>`
+  - Root (user-approved exceptions): `pyproject.toml` (added `services.notification` to `[tool.importlinter]` contracts), `.env.example` (added `NOTIFICATION_PORT=8006` and `NOTIFICATION_RETENTION_DAYS=90`)
+  - `services/notification/`: `SPEC.md`, `pyproject.toml`, `__init__.py`, `main.py`, `domain/__init__.py`, `domain/entities.py`, `domain/rules.py`, `ports/__init__.py`, `ports/repository.py`, `application/__init__.py`, `application/config.py`, `application/use_cases.py`, `adapters/__init__.py`, `adapters/db/__init__.py`, `adapters/db/models.py`, `adapters/db/repository.py`, `api/__init__.py`, `api/routes.py`, `api/main.py`, `migrations/alembic.ini`, `migrations/env.py`, `migrations/script.py.mako`, `migrations/versions/0001_initial_notification.py`
+  - `services/notification/tests/`: `__init__.py`, `unit/__init__.py`, `unit/test_notification_rules.py`, `integration/__init__.py`, `integration/test_notification_db.py`, `contract/__init__.py`, `contract/test_notification_contract.py`
+  - `contracts/fakes/notification_fake.py` (added `ingest_event` with `COM-001`–`COM-005` & `EVT-007` parity and `InMemoryNotificationClient = NotificationFake` alias)
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
-- **Notes for Downstream Phases:** Once both `PH-03` and `PH-04` are `completed`, Wave 3 (`PH-05`) and `PH-11` are unlocked.
+- **Notes for Downstream Phases:**
+  - Both `PH-03` and `PH-04` are now `completed`, unlocking **Wave 3 (`PH-05` `05-discovery-core.md`)** and **`PH-11` (`11-web-shell.md`)**.
+  - `POST /internal/events` accepts both `OutboxEvent` envelopes (`LocalHttpOutboxAdapter`) and flat `EVT-007` payloads (`SVC-001`'s `HttpDataClearFanout`) with `v1.(N-1)` additive extra fields allowed.
+  - Non-blocking note: `services/notification/api/routes.py` names the dismiss path param `{notification_id}` while OpenAPI uses `{id}` (identical on the wire; `Path(alias="id")` can align literal spec keys if needed in `PH-15`).
