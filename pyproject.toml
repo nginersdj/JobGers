@@ -56,6 +56,7 @@ name = "No cross-service imports"
 type = "independence"
 modules = [
   "services.profile",
+  "services.discovery",
   "services.notification",
 ]
 ignore_imports = []
@@ -65,12 +66,16 @@ name = "Domain layer has zero framework or outer-layer imports"
 type = "forbidden"
 source_modules = [
   "services.profile.domain",
+  "services.discovery.domain",
   "services.notification.domain",
 ]
 forbidden_modules = [
   "services.profile.application",
   "services.profile.adapters",
   "services.profile.api",
+  "services.discovery.application",
+  "services.discovery.adapters",
+  "services.discovery.api",
   "services.notification.application",
   "services.notification.adapters",
   "services.notification.api",
@@ -84,11 +89,14 @@ name = "Application layer imports only domain and ports"
 type = "forbidden"
 source_modules = [
   "services.profile.application",
+  "services.discovery.application",
   "services.notification.application",
 ]
 forbidden_modules = [
   "services.profile.adapters",
   "services.profile.api",
+  "services.discovery.adapters",
+  "services.discovery.api",
   "services.notification.adapters",
   "services.notification.api",
   "fastapi",

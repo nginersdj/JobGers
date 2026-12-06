@@ -5,6 +5,7 @@ requires-python = "==3.13.3"
 [manifest]
 members = [
     "jobgers",
+    "jobgers-discovery",
     "jobgers-notification",
     "jobgers-profile",
     "jobgers-shared",
@@ -413,6 +414,39 @@ dev = [
     { name = "pytest-asyncio", specifier = "==1.5.0" },
     { name = "pytest-cov", specifier = "==7.1.0" },
     { name = "ruff", specifier = "==0.16.0" },
+]
+
+[[package]]
+name = "jobgers-discovery"
+version = "0.1.0"
+source = { editable = "services/discovery" }
+dependencies = [
+    { name = "aiosqlite" },
+    { name = "alembic" },
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "jobgers-shared" },
+    { name = "prometheus-client" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+    { name = "structlog" },
+    { name = "uvicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aiosqlite", specifier = "==0.21.0" },
+    { name = "alembic", specifier = "==1.20.1" },
+    { name = "fastapi", specifier = "==0.165.0" },
+    { name = "httpx", specifier = "==0.29.0" },
+    { name = "jobgers-shared", editable = "shared/jobgers_shared" },
+    { name = "prometheus-client", specifier = "==0.21.1" },
+    { name = "pydantic", specifier = "==2.14.4" },
+    { name = "pydantic-settings", specifier = "==2.16.3" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = "==2.1.9" },
+    { name = "structlog", specifier = "==26.1.0" },
+    { name = "uvicorn", specifier = "==0.34.0" },
 ]
 
 [[package]]

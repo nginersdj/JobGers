@@ -5,7 +5,7 @@ phase_number: 5
 phase_slug: "05-discovery-core"
 title: "SVC-002 Discovery Service Core, 60-Day Dedup & Feed Triage"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 3
 depends_on: ["PH-03", "PH-04"]
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
@@ -38,12 +38,12 @@ forbidden_paths:
   - "apps/"
 prd_ids_covered: ["FR-002", "FR-003", "FR-004", "BR-002", "BR-003", "BR-005", "MET-001", "NFR-001", "NFR-005", "EC-001", "EC-002", "EC-004"]
 tech_ids_covered: ["SVC-002", "DB-002", "SM-001", "SM-002", "API-004", "API-005", "API-006", "EVT-001", "EVT-002", "EVT-006", "EVT-007", "PORT-002", "PORT-006", "PORT-007", "SEC-001", "SEC-006", "SEC-007"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-06T22:34:00+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Implement `SVC-002` (`discovery-service`) core on `127.0.0.1:8002`: isolated SQLite WAL + FTS5 database (`DB-002`), state machines (`SM-001`, `SM-002`), 60-day cross-source deduplication (`BR-002`, `EC-002`), strictly manual-triggered fetch orchestration (`BR-003`), 14-day auto-archive (`BR-005`), `API-004`–`API-006`, outbox events (`EVT-001`, `EVT-002`, `EVT-006`), and `EVT-007` wipe—tested in full isolation against `RecordedFixtureJobSource` (`PORT-002`). Real external connectors (`INT-002`–`INT-004`) are added cleanly in `PH-06`.
 
@@ -170,11 +170,11 @@ contracts/fakes/discovery_fake.py    # Updated InMemoryDiscoveryClient
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Scaffold `services/discovery/` and write `SPEC.md` + `pyproject.toml`.
-- [ ] **T-02:** Implement `domain/` (`entities.py`, `dedup.py`, `state_machines.py`) with all `BR-002`/`BR-003`/`BR-005`/`SM-001`/`SM-002` rules.
-- [ ] **T-03:** Implement `ports/`, `application/use_cases.py`, `adapters/db/` (`DB-002` + FTS5 + Alembic), and `api/` routes + `main.py`.
-- [ ] **T-04:** Write unit, integration, and OpenAPI contract tests (`test_FR002_*`..`test_FR004_*`, `test_BR002_*`, `test_BR003_*`, `test_BR005_*`, `test_EC001_*`, `test_EC002_*`) and update `contracts/fakes/discovery_fake.py`.
-- [ ] **T-05:** Run all §7.2 verification commands and record evidence in §9.
+- [x] **T-01:** Scaffold `services/discovery/` and write `SPEC.md` + `pyproject.toml`.
+- [x] **T-02:** Implement `domain/` (`entities.py`, `dedup.py`, `state_machines.py`) with all `BR-002`/`BR-003`/`BR-005`/`SM-001`/`SM-002` rules.
+- [x] **T-03:** Implement `ports/`, `application/use_cases.py`, `adapters/db/` (`DB-002` + FTS5 + Alembic), and `api/` routes + `main.py`.
+- [x] **T-04:** Write unit, integration, and OpenAPI contract tests (`test_FR002_*`..`test_FR004_*`, `test_BR002_*`, `test_BR003_*`, `test_BR005_*`, `test_EC001_*`, `test_EC002_*`) and update `contracts/fakes/discovery_fake.py`.
+- [x] **T-05:** Run all §7.2 verification commands and record evidence in §9.
 
 ---
 
@@ -204,11 +204,11 @@ uv run pytest services/discovery/tests/ --cov=services/discovery/domain --cov=se
 ```
 
 ## 7.3 Phase Completion Contract (Tech PRD §17.3 `SVC-002` Core)
-- [ ] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
-- [ ] `UC-004`–`UC-006`, `FR-002`–`FR-004`, `BR-002`, `BR-003`, `BR-005`, `EC-001`, `EC-002`, `EC-004` mapped to passing tests
-- [ ] `API-004`–`API-006` and `EVT-001`/`002`/`006` match `/contracts` exactly; passes isolation with `profile_fake` & `RecordedFixtureJobSource`
-- [ ] Starts on `127.0.0.1:8002` with own `DB-002` (WAL + FTS5) and Alembic migrations; feed query `<3s`
-- [ ] `import-linter`, `ruff`, `pyright` strict pass; coverage ≥ 85%; `SPEC.md` & `discovery_fake.py` updated
+- [x] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
+- [x] `UC-004`–`UC-006`, `FR-002`–`FR-004`, `BR-002`, `BR-003`, `BR-005`, `EC-001`, `EC-002`, `EC-004` mapped to passing tests
+- [x] `API-004`–`API-006` and `EVT-001`/`002`/`006` match `/contracts` exactly; passes isolation with `profile_fake` & `RecordedFixtureJobSource`
+- [x] Starts on `127.0.0.1:8002` with own `DB-002` (WAL + FTS5) and Alembic migrations; feed query `<3s`
+- [x] `import-linter`, `ruff`, `pyright` strict pass; coverage ≥ 85%; `SPEC.md` & `discovery_fake.py` updated
 
 ---
 
@@ -226,14 +226,27 @@ uv run pytest services/discovery/tests/ --cov=services/discovery/domain --cov=se
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-06T22:34:00+05:30`
+- **Completed By:** `phase-exec-team` (`phase-qc` 12/12 PASS in Round 2 after resolving `[DEV-01]` & `[TEST-01]`)
+- **Git Commit / Diff Ref:** `local-verified` (ready in working tree for user review and commit)
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, passed/failed counts, coverage %>`
+  - `uv run ruff format --check services/discovery/ contracts/fakes/discovery_fake.py` → `exit 0` (`31 files already formatted`)
+  - `uv run ruff check services/discovery/ contracts/fakes/discovery_fake.py` → `exit 0` (`All checks passed!`)
+  - `uv run pyright services/discovery/ contracts/fakes/discovery_fake.py` → `exit 0` (`0 errors, 0 warnings, 0 informations`)
+  - `uv run lint-imports` → `exit 0` (`Analyzed 131 files, 406 dependencies. Contracts: 3 kept, 0 broken.`)
+  - `uv run pytest services/discovery/tests/ --cov=services/discovery/domain --cov=services/discovery/application --cov-report=term-missing --cov-fail-under=85` → `exit 0` (`14 passed, 0 failed` in `1.79s`; coverage `92.93%` across `domain/` + `application/`: `config.py` `100%`, `use_cases.py` `90%`, `dedup.py` `96%`, `entities.py` `95%`, `state_machines.py` `98%`)
+  - `make check` (`ruff format --check`, `ruff check`, `pyright`, `lint-imports`, `pytest`, `pip-audit`, `tools/check_licences.py`) → `exit 0` (`111 files already formatted`, `0` pyright errors, `3/3` import-linter contracts kept, `106 passed` in `2.78s`, `pip-audit` `No known vulnerabilities found`, SPDX allow-list verified)
+  - `uv sync --frozen --no-dev --package jobgers-discovery --dry-run` → `exit 0` (Dockerfile frozen package sync verified)
+  - Live `uvicorn services.discovery.main:app --host 127.0.0.1 --port 8002` smoke test → `exit 0` (`/healthz` `200`, `/readyz` `200`, `/metrics` `200` w/ `jobgers_discovery_unique_jobs_total`, `/v1/sources` `200`, `/openapi.json` `200`)
 - **Files Created / Modified:**
-  - `<list>`
+  - Root & package-init (user-approved exceptions): `pyproject.toml` (added `services.discovery` to all 3 `[tool.importlinter]` contracts), `.env.example` (added `DISCOVERY_PORT=8002`, `DISCOVERY_DAILY_TARGET_MAX=30`, `DISCOVERY_DEDUP_DAYS=60`, `DISCOVERY_ARCHIVE_DAYS=14`), `uv.lock` (registered `jobgers-discovery==0.1.0`), `services/discovery/__init__.py`, `services/discovery/main.py`, `services/discovery/adapters/__init__.py`, `services/discovery/tests/__init__.py`
+  - `services/discovery/`: `SPEC.md`, `pyproject.toml`, `domain/{__init__.py,entities.py,dedup.py,state_machines.py}`, `ports/{__init__.py,repository.py,profile_client.py,job_source.py}`, `application/{__init__.py,config.py,use_cases.py}`, `adapters/db/{__init__.py,models.py,repository.py}`, `api/{__init__.py,routes.py,main.py}`, `migrations/{alembic.ini,env.py,script.py.mako,versions/0001_initial_discovery.py}`
+  - `services/discovery/tests/`: `unit/{__init__.py,test_discovery_domain.py}`, `integration/{__init__.py,test_discovery_db.py}`, `contract/{__init__.py,test_discovery_contract.py}`
+  - `contracts/fakes/discovery_fake.py` (aligned `BR-002` URL/composite normalization, `EC-002` ATS tie-break, `JobListing.age_days`, `PaginatedSources`, `source` filter alias, and `InMemoryDiscoveryClient = DiscoveryFake` alias)
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
-- **Notes for Downstream Phases:** Unlocks parallel Wave 4 (`PH-06` `06-job-connectors.md` and `PH-07` `07-pack-core.md`).
+- **Notes for Downstream Phases:**
+  - Unlocks parallel **Wave 4 (`PH-06` `06-job-connectors.md` and `PH-07` `07-pack-core.md`)**.
+  - `services/discovery/ports/job_source.py` exposes `JobSourcePort`, `JobSourceRegistry`, `SourceFetchPermanentError`, and `RecordedFixtureJobSource`, and `services/discovery/api/main.py` accepts `source_registry` so `PH-06` can register real `INT-002`–`INT-004` connectors cleanly (`PORT-002`).
+  - Note for `PH-06`: `contracts/ports/protocols.py` defines `JobSource(validate, search(prefs), read_description)` while `services/discovery/ports/job_source.py` defines `JobSourcePort(source_types, search(source, preferences))`; `PH-06` adapters can either implement both or wrap `JobSource` via a thin adapter in `services/discovery/adapters/sources/__init__.py`.
