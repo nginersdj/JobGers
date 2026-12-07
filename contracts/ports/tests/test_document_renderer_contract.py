@@ -10,12 +10,12 @@ from typing import Any
 
 import pytest
 from jobgers_shared.errors import DomainError
+
 from services.pack.adapters.renderer import (
     PdfRenderError,
     TectonicLatexAdapter,
     escape_latex,
 )
-
 from services.pack.ports.document_renderer import DocumentRenderer, FakePdfRenderer
 
 _FIXTURES_DIR = Path(__file__).resolve().parents[3] / "services" / "pack" / "tests" / "fixtures"
