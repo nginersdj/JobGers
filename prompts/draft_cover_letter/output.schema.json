@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "draft_cover_letter.output.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cover_letter_text", "cited_bullet_ids"],
+  "properties": {
+    "cover_letter_text": { "type": "string", "minLength": 10 },
+    "cited_bullet_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

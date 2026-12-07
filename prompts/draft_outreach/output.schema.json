@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "draft_outreach.output.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["draft_message", "cited_bullet_ids"],
+  "properties": {
+    "draft_message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+    "cited_bullet_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

@@ -35,6 +35,10 @@ class ApplicationPack(BaseModel):
     created_at: str
 
 
+MAX_JD_TEXT_CHARS = 50_000
+MAX_GUIDANCE_CHARS = 300
+
+
 class PackFake:
     """In-memory fake for SVC-003 (`API-007`..`API-008`, `SM-003`)."""
 
@@ -53,17 +57,28 @@ class PackFake:
         selected_bullet_ids: list[str] | None = None,
         valid_bullet_ids: Collection[str] | None = None,
         recommended_skills: list[str] | None = None,
+        valid_skills: Collection[str] | None = None,
+        llm_provider_used: str = "fake:deterministic",
+        token_cost_usd: float = 0.0,
         idempotency_key: str | None = None,
     ) -> ApplicationPack:
         """Handle API-007 POST /v1/packs/generate enforcing BR-001 claim verification."""
-        if idempotency_key and idempotency_key in self._idempotency:
-            return self._idempotency[idempotency_key].model_copy(deep=True)
+        if idempotency_key:
+            cache_key = f"generate:{idempotency_key}"
+            if cache_key in self._idempotency:
+                return self._idempotency[cache_key].model_copy(deep=True)
 
         jd_text = (manual_jd_text or "").strip()
         if not jd_text:
             raise DomainError(
                 "JD_UNREADABLE",
                 "Job description is empty or unreadable; please paste the JD manually",
+                422,
+            )
+        if len(jd_text) > MAX_JD_TEXT_CHARS:
+            raise DomainError(
+                "VALIDATION_ERROR",
+                f"Job description must be {MAX_JD_TEXT_CHARS} characters or fewer",
                 422,
             )
 
@@ -75,6 +90,19 @@ class PackFake:
                 raise DomainError(
                     "TRUTHFULNESS_CHECK_FAILED",
                     f"BR-001 rejected unverified bullet IDs: {unverified}",
+                    422,
+                )
+
+        chosen_skills = list(recommended_skills or ["python", "distributed-systems"])
+        if valid_skills is not None:
+            allowed_skills = {s.strip().lower() for s in valid_skills if s.strip()}
+            unverified_skills = [
+                skill for skill in chosen_skills if skill.strip().lower() not in allowed_skills
+            ]
+            if unverified_skills:
+                raise DomainError(
+                    "TRUTHFULNESS_CHECK_FAILED",
+                    f"BR-001 rejected unverified skills: {unverified_skills}",
                     422,
                 )
 
@@ -95,32 +123,44 @@ class PackFake:
                 "Dear Hiring Team,\n\n"
                 "Please find my tailored experience aligned to your engineering role.\n"
             ),
-            recommended_skills=list(recommended_skills or ["python", "distributed-systems"]),
-            llm_provider_used="fake:deterministic",
-            token_cost_usd=0.0,
+            recommended_skills=chosen_skills,
+            llm_provider_used=llm_provider_used,
+            token_cost_usd=token_cost_usd,
             created_at=_utc_now_iso(),
         )
         self._packs[pack_id] = pack
         self._versions[pack_id] = [pack.model_copy(deep=True)]
         if idempotency_key:
-            self._idempotency[idempotency_key] = pack.model_copy(deep=True)
+            self._idempotency[f"generate:{idempotency_key}"] = pack.model_copy(deep=True)
         return pack.model_copy(deep=True)
 
-    def regenerate_pack(self, pack_id: str, *, guidance: str) -> ApplicationPack:
+    def regenerate_pack(
+        self,
+        pack_id: str,
+        *,
+        guidance: str,
+        idempotency_key: str | None = None,
+    ) -> ApplicationPack:
         """Handle API-007 POST /v1/packs/{id}/regenerate preserving prior version."""
+        if idempotency_key:
+            cache_key = f"regenerate:{pack_id}:{idempotency_key}"
+            if cache_key in self._idempotency:
+                return self._idempotency[cache_key].model_copy(deep=True)
+
         pack = self._packs.get(pack_id)
         if pack is None:
             raise DomainError("PACK_NOT_FOUND", f"Application pack {pack_id} not found", 404)
-        if len(guidance) > 300:
+        stripped_guidance = guidance.strip()
+        if not stripped_guidance or len(guidance) > MAX_GUIDANCE_CHARS:
             raise DomainError(
                 "VALIDATION_ERROR",
-                "Regeneration guidance must be 300 characters or fewer",
+                f"Regeneration guidance must be between 1 and {MAX_GUIDANCE_CHARS} characters",
                 422,
             )
-        if pack.status == "Drafting":
+        if pack.status not in {"Ready", "Edited", "Exported"}:
             raise DomainError(
                 "INVALID_PACK_TRANSITION",
-                "Cannot regenerate a pack while still Drafting",
+                f"Cannot regenerate a pack in status {pack.status}",
                 409,
             )
 
@@ -132,6 +172,10 @@ class PackFake:
         updated.created_at = _utc_now_iso()
         self._packs[pack_id] = updated
         self._versions[pack_id].append(updated.model_copy(deep=True))
+        if idempotency_key:
+            self._idempotency[f"regenerate:{pack_id}:{idempotency_key}"] = updated.model_copy(
+                deep=True
+            )
         return updated.model_copy(deep=True)
 
     def get_pack(self, pack_id: str) -> ApplicationPack:
@@ -148,8 +192,14 @@ class PackFake:
         resume_tex_source: str | None = None,
         cover_letter_text: str | None = None,
         recommended_skills: list[str] | None = None,
+        idempotency_key: str | None = None,
     ) -> ApplicationPack:
         """Handle API-008 PATCH /v1/packs/{id} enforcing SM-003."""
+        if idempotency_key:
+            cache_key = f"update:{pack_id}:{idempotency_key}"
+            if cache_key in self._idempotency:
+                return self._idempotency[cache_key].model_copy(deep=True)
+
         pack = self._packs.get(pack_id)
         if pack is None:
             raise DomainError("PACK_NOT_FOUND", f"Application pack {pack_id} not found", 404)
@@ -172,6 +222,8 @@ class PackFake:
         updated.created_at = _utc_now_iso()
         self._packs[pack_id] = updated
         self._versions[pack_id].append(updated.model_copy(deep=True))
+        if idempotency_key:
+            self._idempotency[f"update:{pack_id}:{idempotency_key}"] = updated.model_copy(deep=True)
         return updated.model_copy(deep=True)
 
     def revert_pack(self, pack_id: str) -> ApplicationPack:
@@ -190,7 +242,12 @@ class PackFake:
         self._packs[pack_id] = prior
         return prior.model_copy(deep=True)
 
-    def export_pdf(self, pack_id: str) -> bytes:
+    def export_pdf(
+        self,
+        pack_id: str,
+        *,
+        simulate_render_failure: bool = False,
+    ) -> bytes:
         """Handle API-008 POST /v1/packs/{id}/export/pdf enforcing SM-003."""
         pack = self._packs.get(pack_id)
         if pack is None:
@@ -200,6 +257,16 @@ class PackFake:
                 "INVALID_PACK_TRANSITION",
                 f"Cannot export PDF from status {pack.status}",
                 409,
+            )
+        if simulate_render_failure:
+            raise DomainError(
+                "PDF_RENDER_FAILED",
+                "PDF compilation failed; download the raw .tex source as a fallback.",
+                500,
+                details={
+                    "pack_id": pack_id,
+                    "tex_fallback_source": pack.resume_tex_source,
+                },
             )
         pack.status = "Exported"
         pack.pdf_blob_path = f"blobs/pack/{pack_id}-v{pack.version_num}.pdf"
@@ -211,3 +278,6 @@ class PackFake:
         self._packs.clear()
         self._versions.clear()
         self._idempotency.clear()
+
+
+InMemoryPackClient = PackFake

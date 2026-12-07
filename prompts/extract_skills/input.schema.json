@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "extract_skills.input.v1",
+  "type": "object",
+  "required": ["job_title", "job_description", "master_skills"],
+  "properties": {
+    "job_title": { "type": "string", "minLength": 1 },
+    "job_description": { "type": "string", "minLength": 1 },
+    "master_skills": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "master_bullets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "content_text": { "type": "string" },
+          "skills_tags": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

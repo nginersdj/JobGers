@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "classify_email.output.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["detected_status", "confidence_score", "matched_application_id", "reasoning"],
+  "properties": {
+    "detected_status": {
+      "type": ["string", "null"],
+      "enum": ["UnderReview", "Interview", "Offer", "Rejected", null]
+    },
+    "confidence_score": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "matched_application_id": {
+      "type": ["string", "null"]
+    },
+    "reasoning": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

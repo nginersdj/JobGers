@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tailor_resume.output.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tailored_bullets", "recommended_skills"],
+  "properties": {
+    "tailored_bullets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_bullet_id", "tailored_text"],
+        "properties": {
+          "source_bullet_id": { "type": "string", "minLength": 1 },
+          "tailored_text": { "type": "string", "minLength": 1 },
+          "section_type": { "type": "string" },
+          "org_or_title": { "type": "string" },
+          "date_range": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "recommended_skills": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

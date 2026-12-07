@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "classify_email.input.v1",
+  "type": "object",
+  "required": ["sender", "subject", "snippet", "tracked_applications"],
+  "properties": {
+    "sender": { "type": "string", "minLength": 1 },
+    "subject": { "type": "string" },
+    "snippet": { "type": "string", "maxLength": 400 },
+    "tracked_applications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "company", "role_title", "current_status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "company": { "type": "string", "minLength": 1 },
+          "role_title": { "type": "string", "minLength": 1 },
+          "current_status": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ phase_number: 7
 phase_slug: "07-pack-core"
 title: "SVC-003 Pack Service Core, Model-Agnostic LLM Port & BR-001 Guard"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 4
 depends_on: ["PH-05"]
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
@@ -39,12 +39,12 @@ forbidden_paths:
   - "apps/"
 prd_ids_covered: ["FR-005", "FR-006", "BR-001", "MET-002", "MET-003", "NFR-001", "EC-001", "EC-005", "RISK-002"]
 tech_ids_covered: ["SVC-003", "DB-003", "SM-003", "API-007", "API-008", "EVT-002", "EVT-007", "PORT-001", "INT-001", "DEC-012", "DEC-027", "SEC-002", "SEC-006"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-07T13:55:00+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Implement `SVC-003` (`pack-service`) core on `127.0.0.1:8003`: isolated SQLite WAL database (`DB-003`), versioned prompt templates (`/prompts/`), model-agnostic `PORT-001 LLMProvider` adapters (Gemini, OpenAI, Anthropic, local Ollama via direct `httpx` — zero vendor SDKs), deterministic `BR-001` truthfulness verifier (`domain/truthfulness.py`), AI monthly budget cap (`DEC-027`), `SM-003`, `API-007` & `API-008` (draft/edit/regenerate/revert), tested against `FakePdfRenderer`. Runs in parallel with `PH-06` (`06-job-connectors.md`).
 
@@ -181,11 +181,11 @@ contracts/ports/tests/test_llm_provider_contract.py
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Create versioned prompt templates & JSON schemas in `prompts/`.
-- [ ] **T-02:** Scaffold `services/pack/`, write `SPEC.md`, and implement `domain/truthfulness.py` + `SM-003` + `application/use_cases.py`.
-- [ ] **T-03:** Implement `adapters/db/` (`DB-003` + Alembic) and `adapters/llm/` (Gemini, OpenAI, Anthropic, Ollama, Fake + minimizer + fallback).
-- [ ] **T-04:** Implement `api/` (`API-007`, `API-008`, `/internal/events`, `/healthz`, `/readyz`, `/metrics`), tests (`test_FR005_*`, `test_BR001_*`, `test_EC005_*`), `test_llm_provider_contract.py`, and `contracts/fakes/pack_fake.py`.
-- [ ] **T-05:** Run all §7.2 verification commands and record evidence in §9.
+- [x] **T-01:** Create versioned prompt templates & JSON schemas in `prompts/`.
+- [x] **T-02:** Scaffold `services/pack/`, write `SPEC.md`, and implement `domain/truthfulness.py` + `SM-003` + `application/use_cases.py`.
+- [x] **T-03:** Implement `adapters/db/` (`DB-003` + Alembic) and `adapters/llm/` (Gemini, OpenAI, Anthropic, Ollama, Fake + minimizer + fallback).
+- [x] **T-04:** Implement `api/` (`API-007`, `API-008`, `/internal/events`, `/healthz`, `/readyz`, `/metrics`), tests (`test_FR005_*`, `test_BR001_*`, `test_EC005_*`), `test_llm_provider_contract.py`, and `contracts/fakes/pack_fake.py`.
+- [x] **T-05:** Run all §7.2 verification commands and record evidence in §9.
 
 ---
 
@@ -215,11 +215,11 @@ uv run pytest services/pack/tests/ contracts/ports/tests/test_llm_provider_contr
 ```
 
 ## 7.3 Phase Completion Contract (Tech PRD §17.3 `SVC-003` Core)
-- [ ] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
-- [ ] `UC-007`–`UC-008`, `FR-005.AC1`–`AC2`, `FR-006.AC1`, `BR-001` (18-bullet example), `EC-001`, `EC-005`, `DEC-027` verified by passing tests
-- [ ] `API-007`–`API-008` and `PORT-001` contract tests green; zero vendor SDKs or hard-coded model names
-- [ ] Runs in isolation on `127.0.0.1:8003` with own `DB-003` and faked `SVC-001`/`SVC-002`/`PORT-001`/`PORT-004`
-- [ ] `import-linter`, `ruff`, `pyright` strict pass; coverage ≥ 85%; zero resume text/secrets in logs; `SPEC.md` & `pack_fake.py` updated
+- [x] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
+- [x] `UC-007`–`UC-008`, `FR-005.AC1`–`AC2`, `FR-006.AC1`, `BR-001` (18-bullet example), `EC-001`, `EC-005`, `DEC-027` verified by passing tests
+- [x] `API-007`–`API-008` and `PORT-001` contract tests green; zero vendor SDKs or hard-coded model names
+- [x] Runs in isolation on `127.0.0.1:8003` with own `DB-003` and faked `SVC-001`/`SVC-002`/`PORT-001`/`PORT-004`
+- [x] `import-linter`, `ruff`, `pyright` strict pass; coverage ≥ 85%; zero resume text/secrets in logs; `SPEC.md` & `pack_fake.py` updated
 
 ---
 
@@ -228,7 +228,7 @@ uv run pytest services/pack/tests/ contracts/ports/tests/test_llm_provider_contr
 1. Run every command in **§7.2** and confirm exit code `0`.
 2. Tick all boxes in **§6** and **§7.3** as `[x]`.
 3. Fill **§9.1 Verification Evidence** with commit hash, test results, coverage %, and file list.
-4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: pending -->` → `<!-- PHASE_STATUS: completed -->`.
+4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: completed -->` → `<!-- PHASE_STATUS: completed -->`.
 5. Update `documents/Phases/jobgers/00-phase-index.md` (`PH-07` row → `completed` + increment `counts.completed_phases`).
 6. If blocked, set `status: blocked` + `<!-- PHASE_STATUS: blocked -->` here and in `00-phase-index.md`, record the blocker in **§9.2**, and stop.
 
@@ -237,14 +237,28 @@ uv run pytest services/pack/tests/ contracts/ports/tests/test_llm_provider_contr
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-07T13:55:00+05:30`
+- **Completed By:** `phase-exec-team` (`phase-qc` 12/12 PASS in Round 2 after resolving `[TEST-01]`)
+- **Git Commit / Diff Ref:** `local-verified` (ready in working tree for user review and commit)
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, passed/failed counts, coverage %>`
+  - `uv run ruff format --check services/pack/ contracts/fakes/pack_fake.py contracts/ports/tests/test_llm_provider_contract.py` → `exit 0` (`40 files already formatted`)
+  - `uv run ruff check services/pack/ contracts/fakes/pack_fake.py contracts/ports/tests/test_llm_provider_contract.py` → `exit 0` (`All checks passed!`)
+  - `uv run pyright services/pack/ contracts/fakes/pack_fake.py contracts/ports/tests/test_llm_provider_contract.py` → `exit 0` (`0 errors, 0 warnings, 0 informations`)
+  - `uv run lint-imports` → `exit 0` (`Analyzed 178 files, 713 dependencies. Contracts: 3 kept, 0 broken.`)
+  - `uv run pytest services/pack/tests/ contracts/ports/tests/test_llm_provider_contract.py --cov=services/pack/domain --cov=services/pack/application --cov-report=term-missing --cov-fail-under=85` → `exit 0` (`47 passed, 0 failed` in `1.71s`; coverage `93.30%` across `domain/` + `application/`: `domain/entities.py` `96%`, `domain/state_machines.py` `100%`, `domain/truthfulness.py` `93%`, `application/config.py` `98%`, `application/use_cases.py` `91%`)
+  - `make check` (`ruff format --check`, `ruff check`, `pyright`, `lint-imports`, `pytest`, `pip-audit`, `tools/check_licences.py`) → `exit 0` (`156 files already formatted`, `0` pyright errors, `3/3` import-linter contracts kept, `189 passed` in `3.68s`, `pip-audit` `No known vulnerabilities found`, SPDX allow-list verified)
+  - `uv sync --frozen --no-dev --package jobgers-pack --dry-run` → `exit 0`
+  - Live `uvicorn services.pack.main:app --host 127.0.0.1 --port 18003` smoke test → `exit 0` (`/healthz` `200`, `/readyz` `200`, `/metrics` `200`, `/openapi.json` `200`)
 - **Files Created / Modified:**
-  - `<list>`
+  - Root & package-init (user-approved exceptions): `pyproject.toml` (added `services.pack` to all 3 `[tool.importlinter]` contracts), `.env.example` (added `PACK_PORT=8003`, `AI_FALLBACK_PROVIDER=`, `LLM_TIMEOUT_SECONDS=90`), `uv.lock` (registered `jobgers-pack==0.1.0` & `jinja2==3.1.6`), `services/pack/__init__.py`, `services/pack/main.py`, `services/pack/adapters/__init__.py`, `services/pack/tests/__init__.py`
+  - `prompts/`: `{tailor_resume,draft_cover_letter,extract_skills,classify_email,draft_outreach}/{v1.md,input.schema.json,output.schema.json}`
+  - `services/pack/`: `SPEC.md`, `pyproject.toml`, `domain/{__init__.py,entities.py,state_machines.py,truthfulness.py}`, `ports/{__init__.py,repository.py,llm_provider.py,document_renderer.py,upstream_clients.py}`, `application/{__init__.py,config.py,use_cases.py}`, `adapters/db/{__init__.py,models.py,repository.py}`, `adapters/llm/{__init__.py,gemini_adapter.py,openai_adapter.py,anthropic_adapter.py,ollama_adapter.py,fake_llm.py}`, `api/{__init__.py,clients.py,routes.py,main.py}`, `migrations/{alembic.ini,env.py,script.py.mako,versions/0001_initial_pack.py}`
+  - `services/pack/tests/`: `unit/{__init__.py,test_truthfulness_and_pack.py}`, `integration/{__init__.py,test_pack_db.py}`, `contract/{__init__.py,test_pack_contract.py}`
+  - `contracts/ports/tests/test_llm_provider_contract.py`, `contracts/fakes/pack_fake.py`
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
-- **Notes for Downstream Phases:** Unlocks parallel Wave 5 (`PH-08` `08-pack-pdf.md` and `PH-09` `09-tracker-service.md`).
+- **Notes for Downstream Phases:**
+  - Unlocks parallel Wave 5 (`PH-08` `08-pack-pdf.md` and `PH-09` `09-tracker-service.md`).
+  - `services/pack/ports/document_renderer.py` exposes `DocumentRenderer` (re-exported from `contracts.ports.protocols`) and `FakePdfRenderer`, and `services/pack/api/main.py` accepts `document_renderer=` so `PH-08` can plug in `TectonicLatexAdapter` + Jinja2 `.tex` templates cleanly without touching `domain/` or `application/`.
+  - `contracts/fakes/pack_fake.py` exposes `PackFake` and `InMemoryPackClient` aligned with `API-007`/`API-008` and `SM-003` for `PH-09` (`tracker-service`).

@@ -4,14 +4,14 @@ product_name: "Jobgers"
 version: 0.1
 status: ready-for-execution # draft | needs-input | ready-for-execution | in-progress | completed
 created: 2026-12-03
-updated: 2026-12-06
+updated: 2026-12-07
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
 upstream_non_tech_prd: "documents/PRD-Non-Tech/jobgers-PRD.md"
 phases_dir: "documents/Phases/jobgers"
 scope_mode: "full" # mvp-only | mvp-plus-next | full
 counts:
   total_phases: 17
-  completed_phases: 6
+  completed_phases: 7
   parallel_waves: 11
   open_questions: 0
 blocking_questions: []
@@ -46,7 +46,7 @@ blocking_questions: []
 | `PH-04` | [04-notification-service.md](./04-notification-service.md) | 2 | `PH-02` | `SVC-006` (`DB-006`, `API-013`, `COM-001..005` caps, `FR-009.AC1`) | 14 | `completed` | `2026-12-06` | `local-verified` |
 | `PH-05` | [05-discovery-core.md](./05-discovery-core.md) | 3 | `PH-03`, `PH-04` | `SVC-002` core (`DB-002`, `SM-001/002`, `BR-002/003/005`, `API-004..006`, `EVT-001/002/006`) | 18 | `completed` | `2026-12-06` | `local-verified` |
 | `PH-06` | [06-job-connectors.md](./06-job-connectors.md) | 4 | `PH-05` | `PORT-002` adapters (`INT-002` Apify, `INT-003` ATS APIs, `INT-004` CareerPageHtml + fixtures) | 14 | `completed` | `2026-12-06` | `local-verified` |
-| `PH-07` | [07-pack-core.md](./07-pack-core.md) | 4 | `PH-05` | `SVC-003` core (`DB-003`, `SM-003`, `PORT-001` LLM adapters, `/prompts`, `BR-001` guard, `API-007`) | 20 | `pending` | — | — |
+| `PH-07` | [07-pack-core.md](./07-pack-core.md) | 4 | `PH-05` | `SVC-003` core (`DB-003`, `SM-003`, `PORT-001` LLM adapters, `/prompts`, `BR-001` guard, `API-007`) | 20 | `completed` | `2026-12-07` | `local-verified` |
 | `PH-08` | [08-pack-pdf.md](./08-pack-pdf.md) | 5 | `PH-07` | `PORT-004` Tectonic `0.17.0` LaTeX renderer + `.tex` fallback (`API-008`, `FR-006`) + `/evals` suite | 15 | `pending` | — | — |
 | `PH-09` | [09-tracker-service.md](./09-tracker-service.md) | 5 | `PH-07` | `SVC-004` (`DB-004`, `SM-004`, `BR-004`, `API-009/010`, `.xlsx`/`.csv` export, `FR-011` API, `EVT-005`) | 18 | `pending` | — | — |
 | `PH-10` | [10-email-sync.md](./10-email-sync.md) | 6 | `PH-09` | `SVC-005` (`DB-005`, `SM-005/006`, `PORT-003` IMAP/Gmail, `BR-006`/`EC-003`, `API-011/012`, `EVT-003/004/006`) | 20 | `pending` | — | — |
