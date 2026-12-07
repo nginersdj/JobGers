@@ -5,7 +5,7 @@ phase_number: 12
 phase_slug: "12-feed-ui"
 title: "Daily Job Feed & Job Sources Manager UI (JRN-002)"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 7
 depends_on: ["PH-06", "PH-11"]
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
@@ -26,12 +26,12 @@ forbidden_paths:
   - "services/"
 prd_ids_covered: ["FR-002", "FR-003", "FR-004", "JRN-002", "NFR-001", "NFR-002", "NFR-004", "NFR-005", "EC-001", "EC-004"]
 tech_ids_covered: ["FLW-002", "API-004", "API-005", "API-006"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-07T19:18:30+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Implement the Daily Job Feed, non-blocking "Fetch New Jobs" progress bar, Approve/Skip/Undo triage cards, Archived/Skipped restore view, and Job Sources manager (up to 50 watched companies, Pause/Resume, NeedsAttention badges) inside `apps/web-ui/src/features/feed/`. Runs in parallel with `PH-13` (`13-pack-ui.md`) and `PH-14` (`14-tracker-ui.md`).
 
@@ -132,11 +132,11 @@ N/A — TanStack Query cache validated with `zod`.
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Create `api.ts` TanStack Query hooks & `zod` schemas for `API-004`–`API-006`.
-- [ ] **T-02:** Implement `DailyFeedPage.tsx`, `JobCard.tsx`, `FetchProgressBanner.tsx`, and `ArchiveView.tsx`.
-- [ ] **T-03:** Implement `JobSourcesPage.tsx`, `SourceFormModal.tsx`, and `index.ts`.
-- [ ] **T-04:** Write Vitest tests in `feed.test.tsx` (`test_FR002_*`..`test_FR004_*`).
-- [ ] **T-05:** Run all §7.2 verification commands and record evidence in §9.
+- [x] **T-01:** Create `api.ts` TanStack Query hooks & `zod` schemas for `API-004`–`API-006`.
+- [x] **T-02:** Implement `DailyFeedPage.tsx`, `JobCard.tsx`, `FetchProgressBanner.tsx`, and `ArchiveView.tsx`.
+- [x] **T-03:** Implement `JobSourcesPage.tsx`, `SourceFormModal.tsx`, and `index.ts`.
+- [x] **T-04:** Write Vitest tests in `feed.test.tsx` (`test_FR002_*`..`test_FR004_*`).
+- [x] **T-05:** Run all §7.2 verification commands and record evidence in §9.
 
 ---
 
@@ -156,9 +156,9 @@ pnpm --dir apps/web-ui test -- --run src/features/feed/feed.test.tsx
 ```
 
 ## 7.3 Phase Completion Contract
-- [ ] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
-- [ ] All §7.2 commands exit `0`; zero edits outside `apps/web-ui/src/features/feed/`
-- [ ] WCAG 2.1 AA keyboard navigation & ARIA labels verified on feed cards and modals
+- [x] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
+- [x] All §7.2 commands exit `0`; zero edits outside `apps/web-ui/src/features/feed/`
+- [x] WCAG 2.1 AA keyboard navigation & ARIA labels verified on feed cards and modals
 
 ---
 
@@ -167,7 +167,7 @@ pnpm --dir apps/web-ui test -- --run src/features/feed/feed.test.tsx
 1. Run every command in **§7.2** and confirm exit code `0`.
 2. Tick all boxes in **§6** and **§7.3** as `[x]`.
 3. Fill **§9.1 Verification Evidence** with commit hash, test results, and file list.
-4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: pending -->` → `<!-- PHASE_STATUS: completed -->`.
+4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: completed -->` → `<!-- PHASE_STATUS: completed -->`.
 5. Update `documents/Phases/jobgers/00-phase-index.md` (`PH-12` row → `completed` + increment `counts.completed_phases`).
 6. If blocked, set `status: blocked` + `<!-- PHASE_STATUS: blocked -->` here and in `00-phase-index.md`, record the blocker in **§9.2**, and stop.
 
@@ -176,13 +176,25 @@ pnpm --dir apps/web-ui test -- --run src/features/feed/feed.test.tsx
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-07T19:18:30+05:30`
+- **Completed By:** `phase-exec-team`
+- **Git Commit / Diff Ref:** `local-verified`
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, passed/failed counts>`
+  - `pnpm --dir apps/web-ui exec tsc --noEmit` → `exit 0` (0 TypeScript errors)
+  - `pnpm --dir apps/web-ui run lint` → `exit 0` (0 ESLint errors/warnings)
+  - `pnpm --dir apps/web-ui exec depcruise --config .dependency-cruiser.cjs src/features/feed` → `exit 0` (`no dependency violations found (22 modules, 58 dependencies cruised)`)
+  - `pnpm --dir apps/web-ui test -- --run src/features/feed/feed.test.tsx` → `exit 0` (`5 passed (5)` test files, `19 passed (19)` tests, `9/9` in `feed.test.tsx`, `0` skipped)
+  - `python3 .agents/skills/execute-phase/scripts/verify_phase_completion.py "documents/Phases/jobgers/12-feed-ui.md" --mode pre-completion` → `exit 0` (`VERDICT: PASS`, 9 files in `owns_paths`)
 - **Files Created / Modified:**
-  - `<list>`
+  - `apps/web-ui/src/features/feed/index.ts`
+  - `apps/web-ui/src/features/feed/api.ts`
+  - `apps/web-ui/src/features/feed/DailyFeedPage.tsx`
+  - `apps/web-ui/src/features/feed/JobCard.tsx`
+  - `apps/web-ui/src/features/feed/FetchProgressBanner.tsx`
+  - `apps/web-ui/src/features/feed/ArchiveView.tsx`
+  - `apps/web-ui/src/features/feed/JobSourcesPage.tsx`
+  - `apps/web-ui/src/features/feed/SourceFormModal.tsx`
+  - `apps/web-ui/src/features/feed/feed.test.tsx`
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
