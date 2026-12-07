@@ -13,7 +13,7 @@
 - Must NOT fetch job boards, scan emails, or auto-submit applications (`BR-007`).
 
 ## Use Cases & Contracts
-- **`UC-007` (`API-007`):** `POST /v1/packs/generate` (optional `manual_jd_text` for `EC-005`, `Idempotency-Key` supported) & `POST /v1/packs/{id}/regenerate` (`guidance <= 300` chars).
+- **`UC-007` (`API-007`):** `POST /v1/packs/generate` (optional `manual_jd_text` for `EC-005`, `Idempotency-Key` supported; caches pasted manual JD under `PORT-007 Storage` `jd/{job_listing_id}.txt` so subsequent `regenerate` calls succeed without re-pasting and `EVT-007` wipes it) & `POST /v1/packs/{id}/regenerate` (`guidance <= 300` chars).
 - **`UC-008` (`API-008`):** `GET /v1/packs/{id}`, `PATCH /v1/packs/{id}`, `POST /v1/packs/{id}/revert`, `POST /v1/packs/{id}/export/pdf`.
 - **Events:** Consumes `EVT-002` (`discovery.job_approved.v1`) and `EVT-007` (`workspace.data_clear_requested.v1`) idempotently on `POST /internal/events`.
 - **Datastore (`DB-003`):** Isolated SQLite WAL (`data/pack/service.db`) containing `application_packs` (`UNIQUE(job_listing_id, version_num)`), `ai_usage_records`, `processed_events`, and `pack_idempotency`, managed via Alembic batch migrations.

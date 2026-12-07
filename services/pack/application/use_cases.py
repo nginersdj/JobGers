@@ -213,6 +213,14 @@ class PackService:
         if self._on_token_cost is not None:
             self._on_token_cost(result.provider, result.cost_usd)
 
+    def _read_cached_manual_jd(self, job_listing_id: str) -> str:
+        """Read previously pasted `manual_jd_text` for `job_listing_id` from PORT-007 Storage."""
+        try:
+            raw = self._storage.read_blob(f"jd/{job_listing_id}.txt")
+        except DomainError:
+            return ""
+        return raw.decode("utf-8", errors="replace").strip()
+
     async def _resolve_job_and_jd(
         self,
         job_listing_id: str,
@@ -224,9 +232,15 @@ class PackService:
             correlation_id=correlation_id,
         )
         manual_cleaned = manual_jd_text.strip() if manual_jd_text is not None else ""
+        if manual_cleaned:
+            self._storage.save_blob(
+                f"jd/{job_listing_id}.txt",
+                manual_cleaned.encode("utf-8"),
+            )
 
         if job is None:
-            if not manual_cleaned:
+            fallback_jd = manual_cleaned or self._read_cached_manual_jd(job_listing_id)
+            if not fallback_jd:
                 raise DomainError(
                     "JD_UNREADABLE",
                     "Job description is empty or unreadable; please paste the JD manually.",
@@ -239,13 +253,17 @@ class PackService:
                     company="Target Company",
                     location_india="India",
                     job_url="",
-                    description_text=manual_cleaned,
+                    description_text=fallback_jd,
                     status="Approved",
                 ),
-                manual_cleaned,
+                fallback_jd,
             )
 
-        effective_jd = manual_cleaned or (job.description_text or "").strip()
+        effective_jd = (
+            manual_cleaned
+            or (job.description_text or "").strip()
+            or self._read_cached_manual_jd(job_listing_id)
+        )
         if not effective_jd:
             raise DomainError(
                 "JD_UNREADABLE",
@@ -425,8 +443,9 @@ class PackService:
     ) -> ApplicationPack:
         """UC-007: Generate a BR-001-verified ApplicationPack for an approved job listing."""
         started = monotonic()
-        if idempotency_key:
-            existing_id = await self._repo.get_idempotent_pack_id(idempotency_key)
+        scoped_idem_key = f"generate:{idempotency_key}" if idempotency_key else None
+        if scoped_idem_key:
+            existing_id = await self._repo.get_idempotent_pack_id(scoped_idem_key)
             if existing_id is not None:
                 existing_pack = await self._repo.get_latest_pack(existing_id)
                 if existing_pack is not None:
@@ -476,9 +495,9 @@ class PackService:
             created_at=self._clock.now_utc(),
         )
         saved = await self._repo.save_pack(pack)
-        if idempotency_key:
+        if scoped_idem_key:
             await self._repo.save_idempotent_pack_id(
-                idempotency_key,
+                scoped_idem_key,
                 saved.id,
                 self._clock.now_utc(),
             )
@@ -515,8 +534,9 @@ class PackService:
                 status_code=422,
             )
 
-        if idempotency_key:
-            existing_id = await self._repo.get_idempotent_pack_id(idempotency_key)
+        scoped_regen_key = f"regenerate:{pack_id}:{idempotency_key}" if idempotency_key else None
+        if scoped_regen_key:
+            existing_id = await self._repo.get_idempotent_pack_id(scoped_regen_key)
             if existing_id is not None:
                 existing_pack = await self._repo.get_latest_pack(existing_id)
                 if existing_pack is not None:
@@ -569,9 +589,9 @@ class PackService:
             created_at=self._clock.now_utc(),
         )
         saved = await self._repo.append_version(updated)
-        if idempotency_key:
+        if scoped_regen_key:
             await self._repo.save_idempotent_pack_id(
-                idempotency_key,
+                scoped_regen_key,
                 saved.id,
                 self._clock.now_utc(),
             )

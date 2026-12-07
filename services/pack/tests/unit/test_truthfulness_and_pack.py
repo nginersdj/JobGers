@@ -724,8 +724,19 @@ async def test_SEC002_no_resume_text_or_api_keys_in_logs(tmp_path: Path) -> None
         provider_name="fake",
     )
     try:
-        pack = await service.generate_pack(job_listing_id=job.id)
+        pack = await service.generate_pack(
+            job_listing_id=job.id,
+            idempotency_key="shared-idem-key",
+        )
         assert isinstance(pack, ApplicationPack)
+
+        regen = await service.regenerate_pack(
+            pack.id,
+            guidance="Emphasize Python systems work",
+            idempotency_key="shared-idem-key",
+        )
+        assert regen.version_num == 2
+        assert regen.id != pack.id
     finally:
         storage.cleanup()
         await engine.dispose()

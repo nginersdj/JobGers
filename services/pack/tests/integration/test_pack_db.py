@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -150,7 +151,7 @@ async def test_DB003_alembic_migration_and_sqlite_wal_mode(tmp_path: Path) -> No
         assert fk == 1
     await engine.dispose()
 
-    with sqlite3.connect(db_path) as raw_conn:
+    with closing(sqlite3.connect(db_path)) as raw_conn:
         tables = {
             row[0]
             for row in raw_conn.execute(
@@ -183,6 +184,7 @@ async def test_DB003_alembic_migration_and_sqlite_wal_mode(tmp_path: Path) -> No
                 """,
                 (new_uuid7(), job_id, now_iso),
             )
+        raw_conn.commit()
 
 
 # ---------------------------------------------------------------------------
@@ -237,6 +239,35 @@ async def test_FR005_AC2_unreadable_jd_prompts_manual_paste(
         assert pack_body["version_num"] == 1
         assert pack_body["status"] == "Ready"
         assert len(pack_body["selected_bullet_ids"]) >= 1
+
+        # Regenerating after manual_jd_text succeeds using cached JD, and EVT-007 wipes it
+        regen_resp = await client.post(
+            f"/v1/packs/{pack_body['id']}/regenerate",
+            headers=_auth_headers(),
+            json={"guidance": "Emphasize Kafka reliability and Python"},
+        )
+        assert regen_resp.status_code == 201
+        regen_body = regen_resp.json()
+        assert regen_body["version_num"] == 2
+        assert regen_body["status"] == "Edited"
+
+        evt7_id = new_uuid7()
+        clear_resp = await client.post(
+            "/internal/events",
+            headers=_auth_headers(),
+            json={
+                "event_id": evt7_id,
+                "event_type": "workspace.data_clear_requested.v1",
+                "correlation_id": new_uuid7(),
+                "payload": {
+                    "event_id": evt7_id,
+                    "correlation_id": new_uuid7(),
+                    "requested_at": FROZEN_NOW.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                },
+            },
+        )
+        assert clear_resp.status_code == 200
+        assert not (_blob_dir / "jd" / f"{job_id}.txt").exists()
 
 
 # ---------------------------------------------------------------------------
@@ -486,7 +517,7 @@ async def test_EVT002_and_EVT007_idempotent_event_handling(
         assert r1.json()["status"] == "processed"
         assert r2.json()["status"] == "duplicate"
 
-        with sqlite3.connect(db_path) as conn:
+        with closing(sqlite3.connect(db_path)) as conn:
             cnt = conn.execute(
                 "SELECT COUNT(*) FROM processed_events WHERE event_id = ?",
                 (evt2_id,),
@@ -522,7 +553,7 @@ async def test_EVT002_and_EVT007_idempotent_event_handling(
         assert clear_1.status_code in {200, 202}
         assert clear_2.status_code in {200, 202}
 
-        with sqlite3.connect(db_path) as conn:
+        with closing(sqlite3.connect(db_path)) as conn:
             pack_count = conn.execute("SELECT COUNT(*) FROM application_packs").fetchone()[0]
             usage_count = conn.execute("SELECT COUNT(*) FROM ai_usage_records").fetchone()[0]
             assert pack_count == 0
