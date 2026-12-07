@@ -5,7 +5,7 @@ phase_number: 14
 phase_slug: "14-tracker-ui"
 title: "Application Tracker & Ambiguous Email Review UI (JRN-004)"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 7
 depends_on: ["PH-10", "PH-11"]
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
@@ -26,12 +26,12 @@ forbidden_paths:
   - "services/"
 prd_ids_covered: ["FR-007", "FR-008", "FR-009", "BR-004", "BR-006", "JRN-004", "NFR-002", "NFR-004", "EC-003"]
 tech_ids_covered: ["FLW-004", "API-009", "API-010", "API-011", "API-012"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-07T21:15:00+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Implement the Application Tracker table, manual external-application entry, Application Detail timeline drawer (with manual status override, notes, linked tailored pack, and confirmed delete), "Check Emails" trigger + Reconnect banner (`FR-008.AC3`), Ambiguous Email Review Drawer (`BR-006`, `EC-003`), and `.xlsx`/`.csv` spreadsheet export (`FR-007.AC3`) inside `apps/web-ui/src/features/tracker/`. Runs in parallel with `PH-12` and `PH-13`.
 
@@ -130,11 +130,11 @@ N/A — TanStack Query cache validated with `zod`.
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Create `api.ts` hooks & `zod` schemas for `API-009`–`API-012`.
-- [ ] **T-02:** Implement `TrackerPage.tsx`, `ApplicationDetailDrawer.tsx`, and `ManualApplicationModal.tsx`.
-- [ ] **T-03:** Implement `AmbiguousEmailDrawer.tsx`, `EmailReconnectBanner.tsx`, and `index.ts`.
-- [ ] **T-04:** Write Vitest tests in `tracker.test.tsx` (`test_FR007_*`, `test_FR008_*`, `test_EC003_*`).
-- [ ] **T-05:** Run all §7.2 verification commands and record evidence in §9.
+- [x] **T-01:** Create `api.ts` hooks & `zod` schemas for `API-009`–`API-012`.
+- [x] **T-02:** Implement `TrackerPage.tsx`, `ApplicationDetailDrawer.tsx`, and `ManualApplicationModal.tsx`.
+- [x] **T-03:** Implement `AmbiguousEmailDrawer.tsx`, `EmailReconnectBanner.tsx`, and `index.ts`.
+- [x] **T-04:** Write Vitest tests in `tracker.test.tsx` (`test_FR007_*`, `test_FR008_*`, `test_EC003_*`).
+- [x] **T-05:** Run all §7.2 verification commands and record evidence in §9.
 
 ---
 
@@ -154,9 +154,9 @@ pnpm --dir apps/web-ui test -- --run src/features/tracker/tracker.test.tsx
 ```
 
 ## 7.3 Phase Completion Contract
-- [ ] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
-- [ ] All §7.2 commands exit `0`; zero edits outside `apps/web-ui/src/features/tracker/`
-- [ ] Unsaved note edits preserved on save error; confirmation prompt required before delete
+- [x] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
+- [x] All §7.2 commands exit `0`; zero edits outside `apps/web-ui/src/features/tracker/`
+- [x] Unsaved note edits preserved on save error; confirmation prompt required before delete
 
 ---
 
@@ -165,7 +165,7 @@ pnpm --dir apps/web-ui test -- --run src/features/tracker/tracker.test.tsx
 1. Run every command in **§7.2** and confirm exit code `0`.
 2. Tick all boxes in **§6** and **§7.3** as `[x]`.
 3. Fill **§9.1 Verification Evidence** with commit hash, test results, and file list.
-4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: pending -->` → `<!-- PHASE_STATUS: completed -->`.
+4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: completed -->` → `<!-- PHASE_STATUS: completed -->`.
 5. Update `documents/Phases/jobgers/00-phase-index.md` (`PH-14` row → `completed` + increment `counts.completed_phases`).
 6. If blocked, set `status: blocked` + `<!-- PHASE_STATUS: blocked -->` here and in `00-phase-index.md`, record the blocker in **§9.2**, and stop.
 
@@ -174,13 +174,24 @@ pnpm --dir apps/web-ui test -- --run src/features/tracker/tracker.test.tsx
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-07T21:15:00+05:30`
+- **Completed By:** `phase-exec-team`
+- **Git Commit / Diff Ref:** `local-verified` (uncommitted in working tree for user review)
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, passed/failed counts>`
+  - `pnpm --dir apps/web-ui exec tsc --noEmit` → exit `0`
+  - `pnpm --dir apps/web-ui run lint` → exit `0` (`eslint .`, 0 errors, 0 warnings)
+  - `pnpm --dir apps/web-ui exec depcruise --config .dependency-cruiser.cjs src/features/tracker` → exit `0` (`no dependency violations found (21 modules, 51 dependencies cruised)`)
+  - `pnpm --dir apps/web-ui exec vitest run src/features/tracker/tracker.test.tsx` → exit `0` (`1` test file passed, `7/7` tests passed, `0` skipped)
+  - `python3 .agents/skills/execute-phase/scripts/verify_phase_completion.py "documents/Phases/jobgers/14-tracker-ui.md" --mode pre-completion` → exit `0` (`VERDICT: PASS`, `0` errors, `0` warnings)
 - **Files Created / Modified:**
-  - `<list>`
+  - `apps/web-ui/src/features/tracker/api.ts` (created)
+  - `apps/web-ui/src/features/tracker/EmailReconnectBanner.tsx` (created)
+  - `apps/web-ui/src/features/tracker/ManualApplicationModal.tsx` (created)
+  - `apps/web-ui/src/features/tracker/ApplicationDetailDrawer.tsx` (created)
+  - `apps/web-ui/src/features/tracker/AmbiguousEmailDrawer.tsx` (created)
+  - `apps/web-ui/src/features/tracker/TrackerPage.tsx` (created)
+  - `apps/web-ui/src/features/tracker/index.ts` (created)
+  - `apps/web-ui/src/features/tracker/tracker.test.tsx` (created)
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
