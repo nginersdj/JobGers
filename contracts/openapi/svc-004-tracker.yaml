@@ -389,6 +389,32 @@ components:
             $ref: "#/components/schemas/TrackedApplication"
         next_cursor:
           type: ["string", "null"]
+    SilentApplicationSummary:
+      type: object
+      required:
+        - id
+        - company
+        - role_title
+        - applied_at
+        - last_status_change_at
+        - days_since_update
+      properties:
+        id:
+          type: string
+          format: uuid
+        company:
+          type: string
+        role_title:
+          type: string
+        applied_at:
+          type: string
+          format: date-time
+        last_status_change_at:
+          type: string
+          format: date-time
+        days_since_update:
+          type: integer
+          minimum: 0
     InsightsResponse:
       type: object
       required: [total_applications, min_threshold_met, by_status, response_rate_pct]
@@ -407,3 +433,7 @@ components:
           type: number
           minimum: 0
           maximum: 100
+        silent_applications:
+          type: array
+          items:
+            $ref: "#/components/schemas/SilentApplicationSummary"
