@@ -21,6 +21,7 @@ from services.pack.adapters.db.repository import (
     create_sqlite_engine,
 )
 from services.pack.adapters.llm import build_llm_provider
+from services.pack.adapters.renderer import TectonicLatexAdapter
 from services.pack.api.clients import HttpDiscoveryClient, HttpProfileClient
 from services.pack.api.routes import (
     PACK_GENERATION_DURATION,
@@ -33,7 +34,7 @@ from services.pack.api.routes import (
 )
 from services.pack.application.config import PackSettings
 from services.pack.application.use_cases import PackService
-from services.pack.ports.document_renderer import DocumentRenderer, FakePdfRenderer
+from services.pack.ports.document_renderer import DocumentRenderer
 from services.pack.ports.llm_provider import LLMProvider
 from services.pack.ports.repository import PackRepository
 from services.pack.ports.upstream_clients import DiscoveryClient, ProfileClient
@@ -84,7 +85,9 @@ def create_app(
         base_url=cfg.discovery_service_url,
         session_secret=cfg.jobgers_session_secret,
     )
-    resolved_renderer: DocumentRenderer = document_renderer or FakePdfRenderer()
+    resolved_renderer: DocumentRenderer = document_renderer or TectonicLatexAdapter(
+        tectonic_bin=cfg.tectonic_bin_path,
+    )
 
     task_providers: dict[str, LLMProvider] = {}
     task_provider_names: dict[str, str] = {}

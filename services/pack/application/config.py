@@ -42,6 +42,10 @@ class PackSettings(BaseSettings):
         default="data/blobs/pack",
         validation_alias="PACK_BLOB_DIR",
     )
+    tectonic_bin_path: str = Field(
+        default="tectonic",
+        validation_alias="TECTONIC_BIN_PATH",
+    )
 
     ai_provider: str = Field(
         default="fake",

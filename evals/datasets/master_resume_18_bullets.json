@@ -1,0 +1,198 @@
+{
+  "dataset_id": "master_resume_18_bullets_v1",
+  "description": "BR-001 worked-example master resume: 18 factual bullets across 3 past Indian tech roles (no public speaking, no Rust).",
+  "profile": {
+    "id": "01950000-0000-7000-8000-000000000001",
+    "full_name": "Aarav Sharma",
+    "email": "aarav.sharma@example.in",
+    "phone": "+91-9876543210",
+    "target_titles": [
+      "Senior Software Engineer",
+      "Senior Backend Engineer",
+      "Staff Software Engineer"
+    ],
+    "experience_level": "Senior"
+  },
+  "bullets": [
+    {
+      "id": "01950000-0000-7000-8000-000000000101",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Senior Software Engineer, Flipkart (Bengaluru)",
+      "date_range": "2022-Present",
+      "content_text": "Led a 6-engineer checkout reliability squad delivering UPI intent flows for 14M daily orders and ₹25L/min peak GMV.",
+      "skills_tags": ["python", "leadership", "mentoring", "upi", "microservices", "distributed-systems"],
+      "sort_order": 0
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000102",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Senior Software Engineer, Flipkart (Bengaluru)",
+      "date_range": "2022-Present",
+      "content_text": "Cut checkout service p99 latency from 420ms to 145ms using Redis read-through caching and async httpx connection pools.",
+      "skills_tags": ["python", "redis", "asyncio", "performance"],
+      "sort_order": 1
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000103",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Senior Software Engineer, Flipkart (Bengaluru)",
+      "date_range": "2022-Present",
+      "content_text": "Designed idempotent Kafka order-event consumers processing 28,000 events/sec across distributed systems with zero duplicate charges.",
+      "skills_tags": ["kafka", "distributed-systems", "python", "idempotency"],
+      "sort_order": 2
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000104",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Senior Software Engineer, Flipkart (Bengaluru)",
+      "date_range": "2022-Present",
+      "content_text": "Mentored 5 mid-level engineers through bi-weekly architecture design reviews and production readiness sign-offs.",
+      "skills_tags": ["mentoring", "leadership", "architecture"],
+      "sort_order": 3
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000105",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Senior Software Engineer, Flipkart (Bengaluru)",
+      "date_range": "2022-Present",
+      "content_text": "Reduced monthly Sev-2 payment incidents by 62% while sustaining 99.9% uptime via automated circuit breakers and Kubernetes HPA.",
+      "skills_tags": ["kubernetes", "observability", "reliability", "prometheus", "leadership"],
+      "sort_order": 4
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000106",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Senior Software Engineer, Flipkart (Bengaluru)",
+      "date_range": "2022-Present",
+      "content_text": "Coordinated cross-functional API contracts across Payments, Cart, and Risk teams during Big Billion Days.",
+      "skills_tags": ["leadership", "api-design", "cross-functional"],
+      "sort_order": 5
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000107",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Software Engineer II, Razorpay (Bengaluru)",
+      "date_range": "2020-2022",
+      "content_text": "Led a 3-engineer merchant settlements pod building T+1 NEFT/IMPS payout reconciliation pipelines.",
+      "skills_tags": ["python", "leadership", "fintech", "postgresql", "sql"],
+      "sort_order": 6
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000108",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Software Engineer II, Razorpay (Bengaluru)",
+      "date_range": "2020-2022",
+      "content_text": "Partitioned 1.2B SQL PostgreSQL ledger rows by settlement month, lowering batch report runtime by 74%.",
+      "skills_tags": ["postgresql", "sql", "performance"],
+      "sort_order": 7
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000109",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Software Engineer II, Razorpay (Bengaluru)",
+      "date_range": "2020-2022",
+      "content_text": "Built deterministic webhook retry dispatcher with exponential backoff serving 18,000 Indian SMB merchants.",
+      "skills_tags": ["python", "webhooks", "distributed-systems"],
+      "sort_order": 8
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000110",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Software Engineer II, Razorpay (Bengaluru)",
+      "date_range": "2020-2022",
+      "content_text": "Drove team-wide code review standards and strict type-checking adoption across 4 core Python services.",
+      "skills_tags": ["leadership", "python", "testing"],
+      "sort_order": 9
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000111",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Software Engineer II, Razorpay (Bengaluru)",
+      "date_range": "2020-2022",
+      "content_text": "Implemented structured JSON logging and PII redaction filters satisfying RBI audit compliance checks.",
+      "skills_tags": ["security", "logging", "compliance"],
+      "sort_order": 10
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000112",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Software Engineer II, Razorpay (Bengaluru)",
+      "date_range": "2020-2022",
+      "content_text": "Owned Kubernetes deployment manifests and on-call runbook automation, cutting mean time to recovery from 48m to 11m.",
+      "skills_tags": ["kubernetes", "reliability", "leadership", "docker"],
+      "sort_order": 11
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000113",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Software Engineer, Freshworks (Chennai)",
+      "date_range": "2018-2020",
+      "content_text": "Built multi-tenant CRM ticket search endpoints serving 8,500 req/min with FastAPI and SQLite/FTS5 prototypes.",
+      "skills_tags": ["fastapi", "python", "sql", "search"],
+      "sort_order": 12
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000114",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Software Engineer, Freshworks (Chennai)",
+      "date_range": "2018-2020",
+      "content_text": "Onboarded and mentored 4 junior backend engineers on REST contract testing and Git workflows.",
+      "skills_tags": ["mentoring", "leadership", "rest"],
+      "sort_order": 13
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000115",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Software Engineer, Freshworks (Chennai)",
+      "date_range": "2018-2020",
+      "content_text": "Increased automated pytest suite coverage from 54% to 91% across customer notification workers.",
+      "skills_tags": ["pytest", "python", "testing"],
+      "sort_order": 14
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000116",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Software Engineer, Freshworks (Chennai)",
+      "date_range": "2018-2020",
+      "content_text": "Implemented token-bucket rate limiting per tenant API key, preventing noisy-neighbor SQL database saturation.",
+      "skills_tags": ["redis", "sql", "rate-limiting", "backend"],
+      "sort_order": 15
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000117",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Software Engineer, Freshworks (Chennai)",
+      "date_range": "2018-2020",
+      "content_text": "Collaborated with Product and QA leads to break down quarterly roadmap epics into backward-compatible migrations.",
+      "skills_tags": ["leadership", "migrations", "cross-functional"],
+      "sort_order": 16
+    },
+    {
+      "id": "01950000-0000-7000-8000-000000000118",
+      "profile_id": "01950000-0000-7000-8000-000000000001",
+      "section_type": "experience",
+      "org_or_title": "Software Engineer, Freshworks (Chennai)",
+      "date_range": "2018-2020",
+      "content_text": "Automated weekly customer CSV/XLSX SLA exports handling 250,000 rows under 3 seconds.",
+      "skills_tags": ["python", "openpyxl", "performance"],
+      "sort_order": 17
+    }
+  ]
+}

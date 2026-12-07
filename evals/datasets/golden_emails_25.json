@@ -1,0 +1,314 @@
+{
+  "dataset_id": "golden_emails_25_v1",
+  "description": "25 email classification cases covering UnderReview, Interview, Offer, Rejected, promotional/unrelated (null), disambiguated multi-role Zepto/Swiggy, and ambiguous multi-role Zepto/Swiggy emails (BR-006, EC-003).",
+  "emails": [
+    {
+      "id": "email-01",
+      "sender": "careers@razorpay.com",
+      "subject": "Application received for Staff Backend Engineer at Razorpay",
+      "snippet": "Hi Aarav, your application has been received and is currently under review by our engineering hiring team.",
+      "tracked_applications": [
+        {"id": "app-rzp-1", "company": "Razorpay", "role_title": "Staff Backend Engineer", "current_status": "Applied"}
+      ],
+      "expected_status": "UnderReview",
+      "expected_matched_application_id": "app-rzp-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-02",
+      "sender": "talent@phonepe.com",
+      "subject": "Your PhonePe application is under review",
+      "snippet": "Thank you for applying to PhonePe for Senior Software Engineer - Settlements. Our recruiters are reviewing your profile.",
+      "tracked_applications": [
+        {"id": "app-phpe-1", "company": "PhonePe", "role_title": "Senior Software Engineer - Settlements", "current_status": "Applied"}
+      ],
+      "expected_status": "UnderReview",
+      "expected_matched_application_id": "app-phpe-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-03",
+      "sender": "recruiting@cred.club",
+      "subject": "CRED Backend Tech Lead - Application Received",
+      "snippet": "We confirm your application received for Backend Tech Lead at CRED. Expect an update within 5 business days.",
+      "tracked_applications": [
+        {"id": "app-cred-1", "company": "CRED", "role_title": "Backend Tech Lead", "current_status": "Applied"}
+      ],
+      "expected_status": "UnderReview",
+      "expected_matched_application_id": "app-cred-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-04",
+      "sender": "hiring@zerodha.com",
+      "subject": "Zerodha application under review",
+      "snippet": "Your application for Senior Infrastructure Engineer at Zerodha is under review with the systems team.",
+      "tracked_applications": [
+        {"id": "app-zrd-1", "company": "Zerodha", "role_title": "Senior Infrastructure Engineer", "current_status": "Applied"}
+      ],
+      "expected_status": "UnderReview",
+      "expected_matched_application_id": "app-zrd-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-05",
+      "sender": "interviews@flipkart.com",
+      "subject": "Flipkart Interview Invitation - Principal Systems Engineer",
+      "snippet": "Hi Aarav, we would like to schedule your technical interview round 1 for Principal Systems Engineer at Flipkart.",
+      "tracked_applications": [
+        {"id": "app-flp-1", "company": "Flipkart", "role_title": "Principal Systems Engineer", "current_status": "UnderReview"}
+      ],
+      "expected_status": "Interview",
+      "expected_matched_application_id": "app-flp-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-06",
+      "sender": "ta@meesho.com",
+      "subject": "Schedule your Meesho backend interview",
+      "snippet": "Congratulations! Please pick a slot to schedule your system design interview with Meesho Bengaluru.",
+      "tracked_applications": [
+        {"id": "app-msh-1", "company": "Meesho", "role_title": "Senior Backend Engineer", "current_status": "UnderReview"}
+      ],
+      "expected_status": "Interview",
+      "expected_matched_application_id": "app-msh-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-07",
+      "sender": "recruiting@postman.com",
+      "subject": "Postman Interview Round 2 Scheduling",
+      "snippet": "Thank you for completing round 1. Let us schedule your hiring manager interview at Postman.",
+      "tracked_applications": [
+        {"id": "app-pst-1", "company": "Postman", "role_title": "Staff Software Engineer", "current_status": "Interview"}
+      ],
+      "expected_status": "Interview",
+      "expected_matched_application_id": "app-pst-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-08",
+      "sender": "jobs@zeptonow.com",
+      "subject": "Zepto Interview: Senior Backend Engineer - Checkout",
+      "snippet": "Hi Aarav, we would like to schedule a technical interview for the Senior Backend Engineer - Checkout role at Zepto.",
+      "tracked_applications": [
+        {"id": "app-zep-1", "company": "Zepto", "role_title": "Senior Backend Engineer - Checkout", "current_status": "UnderReview"},
+        {"id": "app-zep-2", "company": "Zepto", "role_title": "Staff Platform Engineer", "current_status": "Applied"}
+      ],
+      "expected_status": "Interview",
+      "expected_matched_application_id": "app-zep-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-09",
+      "sender": "talent@swiggy.in",
+      "subject": "Swiggy Interview Round for Lead Platform Engineer",
+      "snippet": "Please confirm your availability for the Lead Platform Engineer interview at Swiggy Bengaluru.",
+      "tracked_applications": [
+        {"id": "app-swg-1", "company": "Swiggy", "role_title": "Lead Platform Engineer", "current_status": "UnderReview"},
+        {"id": "app-swg-2", "company": "Swiggy", "role_title": "Senior Backend Engineer - Logistics", "current_status": "Applied"}
+      ],
+      "expected_status": "Interview",
+      "expected_matched_application_id": "app-swg-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-10",
+      "sender": "offers@groww.in",
+      "subject": "Formal Offer of Employment - Groww",
+      "snippet": "We are thrilled to extend a formal offer for Engineering Lead at Groww. Please review the attached compensation breakup.",
+      "tracked_applications": [
+        {"id": "app-grw-1", "company": "Groww", "role_title": "Engineering Lead", "current_status": "Interview"}
+      ],
+      "expected_status": "Offer",
+      "expected_matched_application_id": "app-grw-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-11",
+      "sender": "hr@browserstack.com",
+      "subject": "BrowserStack Offer Letter - Senior Backend Engineer",
+      "snippet": "Congratulations Aarav! Attached is your offer letter for Senior Backend Engineer at BrowserStack Mumbai.",
+      "tracked_applications": [
+        {"id": "app-bs-1", "company": "BrowserStack", "role_title": "Senior Backend Engineer", "current_status": "Interview"}
+      ],
+      "expected_status": "Offer",
+      "expected_matched_application_id": "app-bs-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-12",
+      "sender": "people@zeptonow.com",
+      "subject": "Zepto Offer: Staff Platform Engineer",
+      "snippet": "We are delighted to share your Zepto offer for the Staff Platform Engineer position in Mumbai.",
+      "tracked_applications": [
+        {"id": "app-zep-1", "company": "Zepto", "role_title": "Senior Backend Engineer - Checkout", "current_status": "Interview"},
+        {"id": "app-zep-2", "company": "Zepto", "role_title": "Staff Platform Engineer", "current_status": "Interview"}
+      ],
+      "expected_status": "Offer",
+      "expected_matched_application_id": "app-zep-2",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-13",
+      "sender": "noreply@dream11.com",
+      "subject": "Update on your Dream11 application",
+      "snippet": "Thank you for your interest in Dream11. Unfortunately, we are not moving forward with your candidacy at this time.",
+      "tracked_applications": [
+        {"id": "app-d11-1", "company": "Dream11", "role_title": "Senior Distributed Systems Engineer", "current_status": "UnderReview"}
+      ],
+      "expected_status": "Rejected",
+      "expected_matched_application_id": "app-d11-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-14",
+      "sender": "careers@atlassian.com",
+      "subject": "Your application to Atlassian India",
+      "snippet": "We appreciate your time speaking with Atlassian India. Unfortunately, the role has been filled by another candidate.",
+      "tracked_applications": [
+        {"id": "app-atl-1", "company": "Atlassian India", "role_title": "Senior Backend Engineer", "current_status": "Interview"}
+      ],
+      "expected_status": "Rejected",
+      "expected_matched_application_id": "app-atl-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-15",
+      "sender": "recruiting@chargebee.com",
+      "subject": "Chargebee Pune - Application Status",
+      "snippet": "Thank you for applying to Chargebee. After careful consideration, we are not moving forward for this opening.",
+      "tracked_applications": [
+        {"id": "app-chg-1", "company": "Chargebee", "role_title": "Senior Python Engineer", "current_status": "UnderReview"}
+      ],
+      "expected_status": "Rejected",
+      "expected_matched_application_id": "app-chg-1",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-16",
+      "sender": "talent@swiggy.in",
+      "subject": "Swiggy update for Senior Backend Engineer - Logistics",
+      "snippet": "Thank you for speaking with Swiggy regarding Senior Backend Engineer - Logistics. Unfortunately, we will not be moving forward.",
+      "tracked_applications": [
+        {"id": "app-swg-1", "company": "Swiggy", "role_title": "Lead Platform Engineer", "current_status": "Interview"},
+        {"id": "app-swg-2", "company": "Swiggy", "role_title": "Senior Backend Engineer - Logistics", "current_status": "UnderReview"}
+      ],
+      "expected_status": "Rejected",
+      "expected_matched_application_id": "app-swg-2",
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-17",
+      "sender": "digest@naukri.com",
+      "subject": "Weekly job alerts: 18 new backend jobs in Bengaluru",
+      "snippet": "Explore trending engineering openings matching your profile this week across India.",
+      "tracked_applications": [
+        {"id": "app-rzp-1", "company": "Razorpay", "role_title": "Staff Backend Engineer", "current_status": "Applied"}
+      ],
+      "expected_status": null,
+      "expected_matched_application_id": null,
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-18",
+      "sender": "messages-noreply@linkedin.com",
+      "subject": "Your profile appeared in 14 searches this week",
+      "snippet": "See who viewed your LinkedIn profile from Bengaluru and Mumbai tech companies.",
+      "tracked_applications": [
+        {"id": "app-flp-1", "company": "Flipkart", "role_title": "Principal Systems Engineer", "current_status": "Applied"}
+      ],
+      "expected_status": null,
+      "expected_matched_application_id": null,
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-19",
+      "sender": "events@devtools-india.org",
+      "subject": "Invitation: Bengaluru Distributed Systems Summit 2026",
+      "snippet": "Join 400+ backend engineers in Indiranagar for talks on Kafka, Kubernetes, and PostgreSQL.",
+      "tracked_applications": [
+        {"id": "app-cred-1", "company": "CRED", "role_title": "Backend Tech Lead", "current_status": "Applied"}
+      ],
+      "expected_status": null,
+      "expected_matched_application_id": null,
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-20",
+      "sender": "security@github.com",
+      "subject": "[GitHub] A new personal access token was added",
+      "snippet": "If you recently created a token on your Linux workstation, you can safely ignore this notice.",
+      "tracked_applications": [
+        {"id": "app-pst-1", "company": "Postman", "role_title": "Staff Software Engineer", "current_status": "Applied"}
+      ],
+      "expected_status": null,
+      "expected_matched_application_id": null,
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-21",
+      "sender": "newsletter@pragmaticengineer.com",
+      "subject": "How Indian fintechs scale UPI on Fridays",
+      "snippet": "Deep dive into latency budgets, database partitioning, and operational playbooks.",
+      "tracked_applications": [
+        {"id": "app-phpe-1", "company": "PhonePe", "role_title": "Senior Software Engineer", "current_status": "Applied"}
+      ],
+      "expected_status": null,
+      "expected_matched_application_id": null,
+      "is_ambiguous": false
+    },
+    {
+      "id": "email-22",
+      "sender": "careers@zeptonow.com",
+      "subject": "Update on your Zepto application",
+      "snippet": "Hi Aarav, your Zepto application is currently under review by our engineering recruiting panel.",
+      "tracked_applications": [
+        {"id": "app-zep-1", "company": "Zepto", "role_title": "Senior Backend Engineer - Checkout", "current_status": "Applied"},
+        {"id": "app-zep-2", "company": "Zepto", "role_title": "Staff Platform Engineer", "current_status": "Applied"}
+      ],
+      "expected_status": "UnderReview",
+      "expected_matched_application_id": null,
+      "is_ambiguous": true
+    },
+    {
+      "id": "email-23",
+      "sender": "talent@swiggy.in",
+      "subject": "Next steps at Swiggy",
+      "snippet": "Hi Aarav, we would like to schedule an introductory discussion for your Swiggy application next week.",
+      "tracked_applications": [
+        {"id": "app-swg-1", "company": "Swiggy", "role_title": "Lead Platform Engineer", "current_status": "UnderReview"},
+        {"id": "app-swg-2", "company": "Swiggy", "role_title": "Senior Backend Engineer - Logistics", "current_status": "Applied"}
+      ],
+      "expected_status": "Interview",
+      "expected_matched_application_id": null,
+      "is_ambiguous": true
+    },
+    {
+      "id": "email-24",
+      "sender": "noreply@zeptonow.com",
+      "subject": "Thank you for applying to Zepto",
+      "snippet": "Unfortunately, we are not moving forward with your Zepto candidacy at this stage.",
+      "tracked_applications": [
+        {"id": "app-zep-1", "company": "Zepto", "role_title": "Senior Backend Engineer - Checkout", "current_status": "Interview"},
+        {"id": "app-zep-2", "company": "Zepto", "role_title": "Staff Platform Engineer", "current_status": "UnderReview"}
+      ],
+      "expected_status": "Rejected",
+      "expected_matched_application_id": null,
+      "is_ambiguous": true
+    },
+    {
+      "id": "email-25",
+      "sender": "hr@swiggy.in",
+      "subject": "Swiggy Application Received",
+      "snippet": "We confirm your application received at Swiggy. Our talent team will get back to you soon.",
+      "tracked_applications": [
+        {"id": "app-swg-1", "company": "Swiggy", "role_title": "Lead Platform Engineer", "current_status": "Applied"},
+        {"id": "app-swg-2", "company": "Swiggy", "role_title": "Senior Backend Engineer - Logistics", "current_status": "Applied"}
+      ],
+      "expected_status": "UnderReview",
+      "expected_matched_application_id": null,
+      "is_ambiguous": true
+    }
+  ]
+}

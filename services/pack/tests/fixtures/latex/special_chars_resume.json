@@ -1,0 +1,33 @@
+{
+  "profile": {
+    "full_name": "Aarav Sharma (R&D Lead)",
+    "email": "aarav_sharma+jobs@example.in",
+    "phone": "+91-9876543210"
+  },
+  "target": {
+    "company": "Razorpay R&D",
+    "role_title": "Staff C++ & C# Systems Engineer"
+  },
+  "tailored_bullets": [
+    {
+      "section_type": "experience",
+      "org_or_title": "Principal Engineer, FinTech R&D",
+      "date_range": "2022 - Present",
+      "tailored_text": "Built C++ & C# payment gateways handling ₹25L/sec volume at 99.9% SLA with ~tilde and ^caret markers."
+    },
+    {
+      "section_type": "experience",
+      "org_or_title": "Senior Engineer, Core Infra {braces}",
+      "date_range": "2019 - 2022",
+      "tailored_text": "Hardened _underscore_ pipelines against {braces}, $100k #1 edge cases, \\input{/etc/passwd}, and \\write18{id} payloads."
+    }
+  ],
+  "cover_letter_text": "Dear Razorpay R&D Hiring Team,\n\nI led C++ and C# R&D teams achieving 99.9% uptime and ₹25L infrastructure savings. Edge-case strings including {braces}, _underscore_, ~tilde, ^caret, $100k #1, \\input{/etc/passwd}, and \\write18{id} must render safely as plain text without executing TeX commands.",
+  "recommended_skills": [
+    "C++",
+    "C#",
+    "R&D Systems",
+    "99.9% SLA",
+    "₹25L Budget Ops"
+  ]
+}

@@ -9,7 +9,7 @@
 - Generates tailored Application Packs (customized LaTeX resume source, cover letter, and recommended skills list) strictly from `SVC-001` master resume bullets (`FR-005`, `BR-001`), enforcing deterministic claim-ID and numeric-metric verification (`domain/truthfulness.py`) with 1x corrective LLM retry before raising `422 TRUTHFULNESS_CHECK_FAILED`.
 - Implements model-agnostic `PORT-001 LLMProvider` adapters (`GeminiAdapter`, `OpenAIAdapter`, `AnthropicAdapter`, `OllamaLocalAdapter` via direct `httpx` REST calls — zero vendor SDKs, zero hard-coded model names) plus `DeterministicFakeLLM`, `FallbackLLMProvider`, and `SEC-006` cloud PII data minimizer (`minimize_input_for_cloud`).
 - Tracks per-call LLM token/USD spend in `DB-003` (`ai_usage_records`) and enforces `AI_MONTHLY_BUDGET_USD` (`DEC-027`): warns at 80% and rejects cloud calls with `429 BUDGET_CAP_REACHED` at 100% while allowing local `ollama`/`fake`.
-- Supports direct editing, guidance-prompt regeneration (`<= 300` chars), version history revert (`SM-003`, `FR-006.AC1`), and PDF export via `PORT-004 DocumentRenderer` (`FakePdfRenderer` in `PH-07`; `TectonicLatexAdapter` added in `PH-08`) with `.tex` fallback (`FR-006.AC3`).
+- Supports direct editing, guidance-prompt regeneration (`<= 300` chars), version history revert (`SM-003`, `FR-006.AC1`), and PDF export via `PORT-004 DocumentRenderer` (`TectonicLatexAdapter` as default adapter; `FakePdfRenderer` as test double) with `.tex` fallback (`FR-006.AC3`).
 - Must NOT fetch job boards, scan emails, or auto-submit applications (`BR-007`).
 
 ## Use Cases & Contracts
@@ -20,7 +20,7 @@
 
 ## Configuration Keys
 - `PACK_HOST` (default `127.0.0.1`), `PACK_PORT` / `PACK_SERVICE_PORT` (default `8003`)
-- `PACK_DB_PATH` (default `data/pack/service.db`), `PACK_BLOB_DIR` (default `data/blobs/pack`)
+- `PACK_DB_PATH` (default `data/pack/service.db`), `PACK_BLOB_DIR` (default `data/blobs/pack`), `TECTONIC_BIN_PATH` (default `tectonic`)
 - `AI_PROVIDER` (`fake` | `gemini` | `openai` | `anthropic` | `ollama`, default `fake`), `AI_MODEL`, `AI_FALLBACK_PROVIDER`, `AI_FALLBACK_MODEL`, `AI_API_KEY` (via `PORT-007 SecretStore`)
 - `AI_TASK_<TASK>_PROVIDER`, `AI_TASK_<TASK>_MODEL` (per-task overrides)
 - `AI_MONTHLY_BUDGET_USD` (default `10.0`), `LLM_TIMEOUT_SECONDS` (default `90.0`), `LLM_MAX_RETRIES` (default `3`), `OLLAMA_BASE_URL` (default `http://127.0.0.1:11434`)
