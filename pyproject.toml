@@ -60,6 +60,7 @@ modules = [
   "services.pack",
   "services.tracker",
   "services.notification",
+  "services.outreach",
 ]
 ignore_imports = []
 
@@ -72,6 +73,7 @@ source_modules = [
   "services.pack.domain",
   "services.tracker.domain",
   "services.notification.domain",
+  "services.outreach.domain",
 ]
 forbidden_modules = [
   "services.profile.application",
@@ -89,6 +91,9 @@ forbidden_modules = [
   "services.notification.application",
   "services.notification.adapters",
   "services.notification.api",
+  "services.outreach.application",
+  "services.outreach.adapters",
+  "services.outreach.api",
   "fastapi",
   "sqlalchemy",
   "httpx",
@@ -103,6 +108,7 @@ source_modules = [
   "services.pack.application",
   "services.tracker.application",
   "services.notification.application",
+  "services.outreach.application",
 ]
 forbidden_modules = [
   "services.profile.adapters",
@@ -115,6 +121,8 @@ forbidden_modules = [
   "services.tracker.api",
   "services.notification.adapters",
   "services.notification.api",
+  "services.outreach.adapters",
+  "services.outreach.api",
   "fastapi",
   "sqlalchemy",
   "httpx",

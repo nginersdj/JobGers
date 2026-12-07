@@ -5,7 +5,7 @@ phase_number: 16
 phase_slug: "16-outreach-service"
 title: "SVC-007 Next-Slice Hiring Manager Outreach Service"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 9
 depends_on: ["PH-07", "PH-09"]
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
@@ -16,6 +16,9 @@ owns_paths:
   - "services/outreach/"
   - "contracts/fakes/outreach_fake.py"
   - "contracts/ports/tests/test_contact_finder_contract.py"
+  - "pyproject.toml"
+  - "uv.lock"
+  - ".env.example"
 forbidden_paths:
   - "documents/PRD-Non-Tech/"
   - "documents/PRD-Tech/"
@@ -28,12 +31,12 @@ forbidden_paths:
   - "apps/"
 prd_ids_covered: ["FR-010", "BR-001", "BR-007", "MET-005", "NFR-007"]
 tech_ids_covered: ["SVC-007", "DB-007", "API-014", "EVT-007", "PORT-001", "PORT-005", "INT-006", "SEC-001", "SEC-006"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-07T19:41:21+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Implement Next-slice `SVC-007` (`outreach-service`) on `127.0.0.1:8007` (gated by `FEATURE_OUTREACH_ENABLED`, default `false` in `.env`) with its isolated SQLite WAL database (`DB-007`), `PORT-005 ContactFinder` (`PublicSearchContactAdapter`, `FakeContactFinder`, max 5 public contacts), truthful cold-outreach drafting (`BR-001` via `PORT-001` & `/prompts/draft_outreach/v1.md`), strict manual-send-only enforcement (`BR-007` — zero auto-sending), and `API-014`.
 
@@ -154,11 +157,11 @@ contracts/ports/tests/test_contact_finder_contract.py
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Scaffold `services/outreach/` and write `SPEC.md` + `pyproject.toml`.
-- [ ] **T-02:** Implement `domain/` (`BR-001`, `BR-007`), `ports/`, and `application/use_cases.py` (`UC-017`–`UC-018`).
-- [ ] **T-03:** Implement `adapters/db/` (`DB-007` + Alembic), `adapters/contacts/`, `http_clients.py`, and `api/` routes + `main.py`.
-- [ ] **T-04:** Write unit, integration, contract, and `PORT-005` tests (`test_FR010_*`, `test_BR007_*`) and update `contracts/fakes/outreach_fake.py`.
-- [ ] **T-05:** Run all §7.2 verification commands and record evidence in §9.
+- [x] **T-01:** Scaffold `services/outreach/` and write `SPEC.md` + `pyproject.toml`.
+- [x] **T-02:** Implement `domain/` (`BR-001`, `BR-007`), `ports/`, and `application/use_cases.py` (`UC-017`–`UC-018`).
+- [x] **T-03:** Implement `adapters/db/` (`DB-007` + Alembic), `adapters/contacts/`, `http_clients.py`, and `api/` routes + `main.py`.
+- [x] **T-04:** Write unit, integration, contract, and `PORT-005` tests (`test_FR010_*`, `test_BR007_*`) and update `contracts/fakes/outreach_fake.py`.
+- [x] **T-05:** Run all §7.2 verification commands and record evidence in §9.
 
 ---
 
@@ -187,11 +190,11 @@ uv run pytest services/outreach/tests/ contracts/ports/tests/test_contact_finder
 ```
 
 ## 7.3 Phase Completion Contract (Tech PRD §17.3 `SVC-007`)
-- [ ] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
-- [ ] `UC-017`–`UC-018`, `FR-010.AC1`–`AC2`, `BR-001`, `BR-007` (PhonePe example), and feature flag verified by passing tests
-- [ ] `API-014` and `PORT-005` contract tests green; passes isolation with faked `SVC-001`/`SVC-004`/`PORT-001`/`PORT-005`
-- [ ] Starts on `127.0.0.1:8007` with own `DB-007` + Alembic migrations; lookup + draft `<30s`
-- [ ] `import-linter`, `ruff`, `pyright` strict pass; coverage ≥ 85%; `SPEC.md` & `outreach_fake.py` updated
+- [x] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
+- [x] `UC-017`–`UC-018`, `FR-010.AC1`–`AC2`, `BR-001`, `BR-007` (PhonePe example), and feature flag verified by passing tests
+- [x] `API-014` and `PORT-005` contract tests green; passes isolation with faked `SVC-001`/`SVC-004`/`PORT-001`/`PORT-005`
+- [x] Starts on `127.0.0.1:8007` with own `DB-007` + Alembic migrations; lookup + draft `<30s`
+- [x] `import-linter`, `ruff`, `pyright` strict pass; coverage ≥ 85%; `SPEC.md` & `outreach_fake.py` updated
 
 ---
 
@@ -200,7 +203,7 @@ uv run pytest services/outreach/tests/ contracts/ports/tests/test_contact_finder
 1. Run every command in **§7.2** and confirm exit code `0`.
 2. Tick all boxes in **§6** and **§7.3** as `[x]`.
 3. Fill **§9.1 Verification Evidence** with commit hash, test results, coverage %, and file list.
-4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: pending -->` → `<!-- PHASE_STATUS: completed -->`.
+4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: completed -->` → `<!-- PHASE_STATUS: completed -->`.
 5. Update `documents/Phases/jobgers/00-phase-index.md` (`PH-16` row → `completed` + increment `counts.completed_phases`).
 6. If blocked, set `status: blocked` + `<!-- PHASE_STATUS: blocked -->` here and in `00-phase-index.md`, record the blocker in **§9.2**, and stop.
 
@@ -209,14 +212,31 @@ uv run pytest services/outreach/tests/ contracts/ports/tests/test_contact_finder
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-07T19:41:21+05:30`
+- **Completed By:** `phase-exec-team` (`phase-qc` `12/12 PASS` in Round 2 after resolving `[DEV-01]`–`[DEV-04]` and `[TEST-01]`–`[TEST-02]`)
+- **Git Commit / Diff Ref:** `local-verified` (ready in working tree for user review and commit)
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, passed/failed counts, coverage %>`
+  - `python3 .agents/skills/execute-phase/scripts/verify_phase_completion.py "documents/Phases/jobgers/16-outreach-service.md" --mode pre-completion` → `exit 0` (`43` changed files within `owns_paths`, `0 error(s), 0 warning(s)`, `VERDICT: PASS`)
+  - `uv run --frozen --all-packages ruff format --check services/outreach/ contracts/fakes/outreach_fake.py contracts/ports/tests/test_contact_finder_contract.py` → `exit 0` (`37 files already formatted`)
+  - `uv run --frozen --all-packages ruff check services/outreach/ contracts/fakes/outreach_fake.py contracts/ports/tests/test_contact_finder_contract.py` → `exit 0` (`All checks passed!`)
+  - `uv run --frozen --all-packages pyright services/outreach/ contracts/fakes/outreach_fake.py contracts/ports/tests/test_contact_finder_contract.py` → `exit 0` (`0 errors, 0 warnings, 0 informations`)
+  - `uv run --frozen --all-packages lint-imports` → `exit 0` (`Analyzed 244 files, 1072 dependencies. Contracts: 3 kept, 0 broken.`)
+  - `uv run --frozen --all-packages pytest services/outreach/tests/ contracts/ports/tests/test_contact_finder_contract.py --cov=services/outreach/domain --cov=services/outreach/application --cov-report=term-missing --cov-fail-under=85 -v` → `exit 0` (`35 passed, 1 warning in 1.24s`; coverage `98.61%`: `domain/entities.py 97%`, `domain/rules.py 100%`, `application/config.py 100%`, `application/use_cases.py 98%`)
+  - Full Python workspace `ruff format --check` / `ruff check` / `pyright` (`tools/ services/ shared/ contracts/`) → `exit 0` (`226 files already formatted`, `All checks passed!`, `0 errors, 0 warnings, 0 informations`)
+  - Full Python workspace `uv run --frozen --all-packages pytest -q` (with temporary `*_DB_PATH` & `*_BLOB_DIR`) → `exit 0` (`248 passed, 7 warnings in 6.94s`)
+  - `uv run --frozen --all-packages python tools/check_licences.py` → `exit 0` (`All installed Python distributions satisfy the Jobgers SPDX licence allow-list.`)
+  - `uv run --frozen --all-packages pip-audit` → `exit 0` (`No known vulnerabilities found`)
+  - Live `uvicorn services.outreach.main:app --host 127.0.0.1 --port 18007` smoke test → `exit 0` (`/healthz 200`, `/readyz 200`, `/metrics 200`)
 - **Files Created / Modified:**
-  - `<list>`
+  - Root workspace config (user-approved `owns_paths`): `pyproject.toml`, `uv.lock`, `.env.example`
+  - `services/outreach/`: `SPEC.md`, `pyproject.toml`, `__init__.py`, `main.py`, `domain/{__init__.py,entities.py,rules.py}`, `ports/{__init__.py,repository.py,contact_finder.py,clients.py}`, `application/{__init__.py,config.py,use_cases.py}`, `adapters/{__init__.py,http_clients.py,llm_provider.py}`, `adapters/db/{__init__.py,models.py,repository.py}`, `adapters/contacts/{__init__.py,fake_contact_finder.py,public_search_adapter.py}`, `api/{__init__.py,routes.py,main.py}`, `migrations/{alembic.ini,env.py,script.py.mako,versions/0001_initial_outreach.py}`
+  - `services/outreach/tests/`: `__init__.py`, `unit/{__init__.py,test_outreach_domain.py,test_outreach_adapters.py}`, `integration/{__init__.py,test_outreach_db.py}`, `contract/{__init__.py,test_outreach_contract.py}`
+  - `contracts/`: `fakes/outreach_fake.py`, `ports/tests/test_contact_finder_contract.py`
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
+- **User-Approved Execution Decisions (2026-12-07):**
+  - `owns_paths` extended to cover `pyproject.toml` (`services.outreach` in `[tool.importlinter]`), `uv.lock` (`jobgers-outreach==0.1.0`), and `.env.example` (`OUTREACH_PORT=8007`, `OUTREACH_CONTACT_PROVIDER=fake`, `OUTREACH_CONTACT_API_KEY=`), following the `PH-07`/`PH-09` precedent.
+  - `POST /v1/outreach/discover` returns `201 Created` consistently per `contracts/openapi/svc-007-outreach.yaml` (including when `PORT-005` returns `[]` or times out and falls back to a role-tailored editable template per `FR-010.AC2`).
+  - `UC-018` (`mark_sent_manually=true`) reads `TrackedApplication` via `GET /v1/applications` and logs the manual outreach date back to `SVC-004` via `PATCH /v1/applications/{id}` (`notes`) without modifying `services/tracker/`.
 - **Notes for Downstream Phases:** Unlocks final phase `PH-17` (`17-outreach-ui.md`) once `PH-15` is also `completed`.
