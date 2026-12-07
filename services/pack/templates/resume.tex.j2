@@ -1,0 +1,30 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.65in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+
+\begin{document}
+{%- set target_role = role_title or job_title or "Target Role" %}
+{%- set target_company = company or "Target Company" %}
+
+\section*{ {{- full_name -}} }
+\noindent {{ email }}{% if phone %} \textbar{} {{ phone }}{% endif %} \\
+\textit{Tailored for {{ target_role }} at {{ target_company }}}
+
+{% if tailored_bullets %}
+\subsection*{Experience \& Highlights}
+\begin{itemize}
+{% for bullet in tailored_bullets %}
+  \item {% if bullet.org_or_title %}\textbf{ {{- bullet.org_or_title -}} }{% if bullet.date_range %} ({{ bullet.date_range }}){% endif %}: {% endif %}{{ bullet.tailored_text }}
+{% endfor %}
+\end{itemize}
+{% endif %}
+
+{% if recommended_skills %}
+\subsection*{Key Skills}
+\noindent {{ recommended_skills | join(", ") }}
+{% endif %}
+
+\end{document}

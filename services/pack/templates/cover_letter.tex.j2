@@ -1,0 +1,27 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8em}
+
+\begin{document}
+{%- set target_role = role_title or job_title or "Target Role" %}
+{%- set target_company = company or "Target Company" %}
+
+\section*{ {{- full_name -}} }
+\noindent {{ email }}{% if phone %} \textbar{} {{ phone }}{% endif %} \\
+\textit{Application for {{ target_role }} at {{ target_company }}}
+
+\vspace{0.6em}
+
+{% if paragraphs %}
+{% for paragraph in paragraphs %}
+{{ paragraph }}
+
+{% endfor %}
+{% elif cover_letter_text %}
+{{ cover_letter_text }}
+{% endif %}
+
+\end{document}

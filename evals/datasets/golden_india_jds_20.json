@@ -1,0 +1,166 @@
+{
+  "dataset_id": "golden_india_jds_20_v1",
+  "description": "20 realistic Indian tech JDs across Bengaluru, Mumbai, Hyderabad, Pune, Gurugram, and Remote (India), including ungrounded skill traps (public speaking, Rust, Golang, Terraform, GraphQL).",
+  "jds": [
+    {
+      "id": "jd-01",
+      "company": "Razorpay",
+      "job_title": "Staff Backend Engineer - Payments",
+      "location_india": "Bengaluru",
+      "job_description": "We are hiring a Staff Backend Engineer in Bengaluru to lead our UPI payments platform. Requirements: strong Python, distributed systems, Kafka, Redis, SQL/PostgreSQL, team leadership, and public speaking at national tech conferences.",
+      "absent_skills": ["public speaking"]
+    },
+    {
+      "id": "jd-02",
+      "company": "Zepto",
+      "job_title": "Senior Backend Engineer - Checkout",
+      "location_india": "Mumbai",
+      "job_description": "Zepto Mumbai seeks a Senior Backend Engineer to scale 10-minute delivery checkout and order-event pipelines. Must have Python, FastAPI, Redis, Kafka, Kubernetes, and low-latency p99 optimization experience.",
+      "absent_skills": []
+    },
+    {
+      "id": "jd-03",
+      "company": "Swiggy",
+      "job_title": "Lead Platform Engineer",
+      "location_india": "Bengaluru",
+      "job_description": "Join Swiggy's core platform engineering team in Bengaluru. Seeking expertise in distributed systems, Kubernetes, Prometheus observability, incident reduction, mentoring engineers, and Rust systems programming.",
+      "absent_skills": ["rust"]
+    },
+    {
+      "id": "jd-04",
+      "company": "PhonePe",
+      "job_title": "Senior Software Engineer - Settlements",
+      "location_india": "Bengaluru",
+      "job_description": "PhonePe is looking for a Senior Software Engineer for merchant settlements and NEFT/IMPS reconciliation. Stack: Python, PostgreSQL, SQL partitioning, webhooks, RBI compliance logging, and microservices.",
+      "absent_skills": []
+    },
+    {
+      "id": "jd-05",
+      "company": "CRED",
+      "job_title": "Backend Tech Lead",
+      "location_india": "Bengaluru",
+      "job_description": "CRED seeks a Backend Tech Lead to mentor a squad of 5+ engineers, run architecture design reviews, build reliable APIs with Python/FastAPI, and manage high-throughput Kafka consumers.",
+      "absent_skills": []
+    },
+    {
+      "id": "jd-06",
+      "company": "Flipkart",
+      "job_title": "Principal Systems Engineer",
+      "location_india": "Bengaluru",
+      "job_description": "Flipkart Core Commerce is hiring a Principal Systems Engineer for Big Billion Days scale. Requires distributed systems, idempotent event processing, Redis caching, Golang microservices, and cross-functional API leadership.",
+      "absent_skills": ["golang"]
+    },
+    {
+      "id": "jd-07",
+      "company": "Zerodha",
+      "job_title": "Senior Infrastructure & Backend Engineer",
+      "location_india": "Bengaluru",
+      "job_description": "Zerodha seeks an engineer experienced with PostgreSQL ledger optimization, SQL query tuning, Redis rate limiting, Kubernetes, Docker, and Terraform automation for brokerage systems.",
+      "absent_skills": ["terraform"]
+    },
+    {
+      "id": "jd-08",
+      "company": "Meesho",
+      "job_title": "Senior Backend Engineer - Catalog & Search",
+      "location_india": "Bengaluru",
+      "job_description": "Meesho is hiring for multi-tenant search and API performance in Bengaluru. Required: Python, FastAPI, SQL, Redis caching, pytest automated testing, and cross-functional roadmap delivery.",
+      "absent_skills": []
+    },
+    {
+      "id": "jd-09",
+      "company": "Groww",
+      "job_title": "Engineering Lead - Wealth APIs",
+      "location_india": "Bengaluru",
+      "job_description": "Lead a squad building compliant wealth and payment APIs at Groww. Looking for team leadership, mentoring, Python, PostgreSQL, PII redaction security controls, and public speaking at fintech meetups.",
+      "absent_skills": ["public speaking"]
+    },
+    {
+      "id": "jd-10",
+      "company": "Postman",
+      "job_title": "Staff Software Engineer - API Platform",
+      "location_india": "Remote (India)",
+      "job_description": "Remote (India) role on Postman's core API platform. Seeking experience in REST API design, token-bucket rate limiting, distributed systems, Python, GraphQL federation, and strict code quality standards.",
+      "absent_skills": ["graphql"]
+    },
+    {
+      "id": "jd-11",
+      "company": "BrowserStack",
+      "job_title": "Senior Backend Engineer - Reliability",
+      "location_india": "Mumbai",
+      "job_description": "BrowserStack Mumbai is hiring a Senior Backend Engineer to improve service uptime and MTTR. Skills: Kubernetes, Docker, Prometheus observability, Python, asyncio, and automated runbooks.",
+      "absent_skills": []
+    },
+    {
+      "id": "jd-12",
+      "company": "Dream11",
+      "job_title": "Senior Distributed Systems Engineer",
+      "location_india": "Mumbai",
+      "job_description": "Scale real-time fantasy sports pipelines handling tens of thousands of events/sec during IPL peaks. Needs Kafka, Redis, distributed systems, Python, and Rust performance kernels.",
+      "absent_skills": ["rust"]
+    },
+    {
+      "id": "jd-13",
+      "company": "Freshworks",
+      "job_title": "Lead Software Engineer - CRM Core",
+      "location_india": "Hyderabad",
+      "job_description": "Freshworks Hyderabad is looking for a Lead Engineer for multi-tenant CRM APIs. Stack: Python, FastAPI, SQL, Redis, pytest coverage expansion, and mentoring junior engineers.",
+      "absent_skills": []
+    },
+    {
+      "id": "jd-14",
+      "company": "Atlassian India",
+      "job_title": "Senior Backend Engineer - Cloud Platform",
+      "location_india": "Hyderabad",
+      "job_description": "Atlassian Hyderabad seeks a Senior Backend Engineer for multi-tenant reliability and migrations. Experience with Python, Kubernetes, Kafka, backward-compatible DB migrations, and mentoring.",
+      "absent_skills": []
+    },
+    {
+      "id": "jd-15",
+      "company": "Uber India",
+      "job_title": "Staff Backend Engineer - Payments Ledger",
+      "location_india": "Hyderabad",
+      "job_description": "Uber Hyderabad Payments team is hiring for high-volume ledger and payout pipelines. Needs distributed systems, PostgreSQL, SQL, idempotent Kafka consumers, and Golang.",
+      "absent_skills": ["golang"]
+    },
+    {
+      "id": "jd-16",
+      "company": "Chargebee",
+      "job_title": "Senior Python Engineer - Billing",
+      "location_india": "Pune",
+      "job_description": "Chargebee Pune seeks a Senior Python Engineer for webhook dispatchers, SMB merchant billing, PostgreSQL, Redis, and deterministic retry systems.",
+      "absent_skills": []
+    },
+    {
+      "id": "jd-17",
+      "company": "Druva",
+      "job_title": "Lead Platform Engineer - Cloud Data",
+      "location_india": "Pune",
+      "job_description": "Druva Pune is hiring a Lead Platform Engineer to drive Python service reliability, Kubernetes autoscaling, Prometheus metrics, and public speaking for developer advocacy.",
+      "absent_skills": ["public speaking"]
+    },
+    {
+      "id": "jd-18",
+      "company": "Zomato",
+      "job_title": "Senior Backend Engineer - Order Pipeline",
+      "location_india": "Gurugram",
+      "job_description": "Zomato Gurugram needs a Senior Backend Engineer for high-concurrency order and payment pipelines. Requirements: Python, Redis, Kafka, microservices, and p99 latency reduction.",
+      "absent_skills": []
+    },
+    {
+      "id": "jd-19",
+      "company": "Paytm",
+      "job_title": "Engineering Manager / Tech Lead - UPI",
+      "location_india": "Gurugram",
+      "job_description": "Paytm Gurugram seeks a hands-on Tech Lead for UPI intent flows, RBI audit logging, security compliance, team leadership, and mentoring backend squads.",
+      "absent_skills": []
+    },
+    {
+      "id": "jd-20",
+      "company": "Hasura",
+      "job_title": "Senior Systems Engineer - Data Connectors",
+      "location_india": "Remote (India)",
+      "job_description": "Remote (India) role building fast SQL/PostgreSQL and CSV/XLSX data export connectors. Looking for Python, FastAPI, SQL performance tuning, Rust FFI, and pytest contract testing.",
+      "absent_skills": ["rust"]
+    }
+  ]
+}

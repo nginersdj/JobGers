@@ -5,35 +5,39 @@ phase_number: 8
 phase_slug: "08-pack-pdf"
 title: "PORT-004 Tectonic LaTeX PDF Renderer & /evals AI Quality Suite"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 5
 depends_on: ["PH-07"]
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
 upstream_non_tech_prd: "documents/PRD-Non-Tech/jobgers-PRD.md"
-estimated_files: 15
-estimated_loc: 1400
+estimated_files: 17
+estimated_loc: 1500
 owns_paths:
   - "services/pack/adapters/renderer/"
   - "services/pack/templates/"
   - "services/pack/tests/fixtures/latex/"
+  - "services/pack/api/main.py"
+  - "services/pack/application/config.py"
+  - "services/pack/SPEC.md"
+  - ".env.example"
   - "contracts/ports/tests/test_document_renderer_contract.py"
   - "evals/"
 forbidden_paths:
   - "documents/PRD-Non-Tech/"
   - "documents/PRD-Tech/"
   - "services/pack/domain/"
-  - "services/pack/application/"
+  - "services/pack/application/use_cases.py"
   - "services/tracker/"
   - "services/discovery/"
   - "apps/"
 prd_ids_covered: ["FR-006", "BR-001", "BR-006", "MET-002", "MET-003", "MET-004", "NFR-001"]
 tech_ids_covered: ["SVC-003", "PORT-004", "API-008", "DEC-020", "DEC-022", "ADR-008", "SEC-007", "RISK-T02"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-07T17:38:00+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Implement `PORT-004 DocumentRenderer` (`TectonicLatexAdapter` using Tectonic `0.17.0` + Jinja2 `3.1.6` ATS-friendly `.tex` templates + strict LaTeX special-character escaping + `.tex`/plain-text fallback `FR-006.AC3`) AND build the `/evals` AI quality harness (20 golden Indian JDs + 18-bullet master resume + 25 test emails enforcing 100% `BR-001` truthfulness, ≥95% JSON schema validity, ≥90% email accuracy, 0% false auto-update on ambiguous emails). Runs in parallel with `PH-09` (`09-tracker-service.md`).
 
@@ -112,9 +116,9 @@ evals/
 ```
 
 ## 4.2 Layering, Dependency & Path Rules
-- **Allowed paths (`owns_paths`):** `services/pack/adapters/renderer/`, `services/pack/templates/`, `services/pack/tests/fixtures/latex/`, `contracts/ports/tests/test_document_renderer_contract.py`, `evals/`.
-- **Forbidden paths (`forbidden_paths`):** `services/pack/domain/`, `services/pack/application/`, `services/tracker/`, all other `services/*`, `apps/`.
-- **Size budget:** ≤ 15 files, ≤ 1,400 LOC.
+- **Allowed paths (`owns_paths`):** `services/pack/adapters/renderer/`, `services/pack/templates/`, `services/pack/tests/fixtures/latex/`, `services/pack/api/main.py`, `services/pack/application/config.py`, `services/pack/SPEC.md`, `.env.example`, `contracts/ports/tests/test_document_renderer_contract.py`, `evals/`.
+- **Forbidden paths (`forbidden_paths`):** `services/pack/domain/`, `services/pack/application/use_cases.py`, `services/tracker/`, `services/discovery/`, `apps/`.
+- **Size budget:** ≤ 18 files, ≤ 1,600 LOC (including user-approved `api/main.py` + `config.py` + `SPEC.md` + `.env.example` wiring).
 
 ---
 
@@ -150,11 +154,11 @@ N/A — PDFs stored as blobs under `data/blobs/pack/Resume-{Company}-{Role}-v{ve
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Implement `latex_escape.py`, `resume.tex.j2`, and `cover_letter.tex.j2` + fuzz fixture.
-- [ ] **T-02:** Implement `TectonicLatexAdapter` (`PORT-004`) with `<3s` compile and `.tex` fallback error payload.
-- [ ] **T-03:** Implement `contracts/ports/tests/test_document_renderer_contract.py` (fuzz + golden PDF + fallback tests).
-- [ ] **T-04:** Build `evals/` golden datasets (20 JDs, 18-bullet resume, 25 emails) and `evals/run_evals.py` + `test_evals_suite.py`.
-- [ ] **T-05:** Run all §7.2 verification commands and record evidence in §9.
+- [x] **T-01:** Implement `latex_escape.py`, `resume.tex.j2`, and `cover_letter.tex.j2` + fuzz fixture.
+- [x] **T-02:** Implement `TectonicLatexAdapter` (`PORT-004`) with `<3s` compile and `.tex` fallback error payload.
+- [x] **T-03:** Implement `contracts/ports/tests/test_document_renderer_contract.py` (fuzz + golden PDF + fallback tests).
+- [x] **T-04:** Build `evals/` golden datasets (20 JDs, 18-bullet resume, 25 emails) and `evals/run_evals.py` + `test_evals_suite.py`.
+- [x] **T-05:** Run all §7.2 verification commands and record evidence in §9.
 
 ---
 
@@ -181,11 +185,11 @@ uv run python evals/run_evals.py --provider fake
 ```
 
 ## 7.3 Phase Completion Contract (Tech PRD §17.3 `SVC-003` Completion)
-- [ ] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
-- [ ] `PORT-004` contract tests pass for both `TectonicLatexAdapter` and `FakePdfRenderer`
-- [ ] LaTeX escaping fuzz tests and `.tex` fallback (`FR-006.AC3`) pass 100%
-- [ ] `/evals` suite passes all §17.1 thresholds (100% `BR-001`, ≥95% schema, ≥90% email, 0% false auto-update)
-- [ ] `ruff`, `pyright` strict pass; zero edits in `forbidden_paths`
+- [x] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
+- [x] `PORT-004` contract tests pass for both `TectonicLatexAdapter` and `FakePdfRenderer`
+- [x] LaTeX escaping fuzz tests and `.tex` fallback (`FR-006.AC3`) pass 100%
+- [x] `/evals` suite passes all §17.1 thresholds (100% `BR-001`, ≥95% schema, ≥90% email, 0% false auto-update)
+- [x] `ruff`, `pyright` strict pass; zero edits in `forbidden_paths`
 
 ---
 
@@ -194,7 +198,7 @@ uv run python evals/run_evals.py --provider fake
 1. Run every command in **§7.2** and confirm exit code `0`.
 2. Tick all boxes in **§6** and **§7.3** as `[x]`.
 3. Fill **§9.1 Verification Evidence** with commit hash, test results, and `/evals` summary.
-4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: pending -->` → `<!-- PHASE_STATUS: completed -->`.
+4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: in_progress -->` → `<!-- PHASE_STATUS: completed -->`.
 5. Update `documents/Phases/jobgers/00-phase-index.md` (`PH-08` row → `completed` + increment `counts.completed_phases`).
 6. If blocked, set `status: blocked` + `<!-- PHASE_STATUS: blocked -->` here and in `00-phase-index.md`, record the blocker in **§9.2**, and stop.
 
@@ -203,14 +207,24 @@ uv run python evals/run_evals.py --provider fake
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-07T17:38:00+05:30`
+- **Completed By:** `phase-exec-team` (`phase-qc` 12/12 PASS in Round 2 after resolving `[DEV-01]` and `[TEST-01]`)
+- **Git Commit / Diff Ref:** `local-verified` (ready in working tree for user review and commit)
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, passed/failed counts, eval scores>`
+  - `python3 .agents/skills/execute-phase/scripts/verify_phase_completion.py "documents/Phases/jobgers/08-pack-pdf.md" --mode pre-completion` → `exit 0` (`PASS`; `18` changed files within `owns_paths`, `0` errors, `0` warnings)
+  - `UV_NO_SYNC=1 uv run ruff format --check services/pack/adapters/renderer/ services/pack/api/main.py services/pack/application/config.py contracts/ports/tests/test_document_renderer_contract.py evals/` → `exit 0` (`10 files already formatted`)
+  - `UV_NO_SYNC=1 uv run ruff check services/pack/adapters/renderer/ services/pack/api/main.py services/pack/application/config.py contracts/ports/tests/test_document_renderer_contract.py evals/` → `exit 0` (`All checks passed!`)
+  - `UV_NO_SYNC=1 uv run pyright services/pack/adapters/renderer/ services/pack/api/main.py services/pack/application/config.py contracts/ports/tests/test_document_renderer_contract.py evals/` → `exit 0` (`0 errors, 0 warnings, 0 informations`)
+  - `UV_NO_SYNC=1 uv run pytest contracts/ports/tests/test_document_renderer_contract.py evals/test_evals_suite.py` → `exit 0` (`10 passed, 1 warning in 2.08s`; real Tectonic `0.17.0` PDF compile `<3s`, `SEC-007` fuzz, `.tex` fallback, and `/evals` suite)
+  - `UV_NO_SYNC=1 uv run python evals/run_evals.py --provider fake` → `exit 0` (`br001_truthfulness_rate: 1.0` [20/20], `schema_validity_rate: 1.0` [85/85], `email_accuracy_rate: 1.0` [25/25], `false_auto_update_rate: 0.0` [0/4 ambiguous], `passed: true`)
+  - `UV_NO_SYNC=1 PACK_DB_PATH=data/pack/service.db PACK_BLOB_DIR=data/blobs/pack uv run pytest services/pack/tests/ contracts/ports/tests/test_document_renderer_contract.py contracts/ports/tests/test_llm_provider_contract.py --cov=services/pack/domain --cov=services/pack/application --cov=services/pack/adapters/renderer --cov-report=term-missing --cov-fail-under=85` → `exit 0` (`54 passed in 3.97s`; `90.61%` combined coverage)
+  - `UV_NO_SYNC=1 PROFILE_DB_PATH=data/profile/service.db PROFILE_BLOB_DIR=data/blobs/profile DISCOVERY_DB_PATH=data/discovery/service.db NOTIFICATION_DB_PATH=data/notification/service.db PACK_DB_PATH=data/pack/service.db PACK_BLOB_DIR=data/blobs/pack make check && UV_NO_SYNC=1 make evals` → `exit 0` (`160 files already formatted`, `0` pyright errors, `lint-imports` `3 kept, 0 broken`, `196 passed in 5.90s`, `pip-audit` `No known vulnerabilities found`, SPDX allow-list verified, `make evals` `passed: true`)
 - **Files Created / Modified:**
-  - `<list>`
+  - Wiring & config (user-approved `owns_paths`): `.env.example`, `services/pack/SPEC.md`, `services/pack/application/config.py`, `services/pack/api/main.py`
+  - Renderer & templates: `services/pack/adapters/renderer/__init__.py`, `services/pack/adapters/renderer/latex_escape.py`, `services/pack/adapters/renderer/tectonic_adapter.py`, `services/pack/templates/resume.tex.j2`, `services/pack/templates/cover_letter.tex.j2`
+  - Tests & fixtures: `services/pack/tests/fixtures/latex/special_chars_resume.json`, `contracts/ports/tests/test_document_renderer_contract.py`, `evals/test_evals_suite.py`
+  - `/evals` harness & golden datasets: `evals/__init__.py`, `evals/run_evals.py`, `evals/runner.py`, `evals/datasets/master_resume_18_bullets.json`, `evals/datasets/golden_india_jds_20.json`, `evals/datasets/golden_emails_25.json`
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
-- **Notes for Downstream Phases:** Completes `SVC-003` end-to-end and unblocks `PH-13` (`13-pack-ui.md`) once `PH-11` is also `completed`.
+- **Notes for Downstream Phases:** Completes `SVC-003` end-to-end (`TectonicLatexAdapter` wired as default `PORT-004` renderer in `services/pack/api/main.py`, `TECTONIC_BIN_PATH` configured in `PackSettings` + `.env.example`, and `/evals` suite active via `evals/run_evals.py` and `make evals`). Unblocks `PH-13` (`13-pack-ui.md`) once `PH-11` is also `completed`.
