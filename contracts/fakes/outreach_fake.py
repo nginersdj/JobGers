@@ -10,8 +10,9 @@ from jobgers_shared.ids import new_uuid7
 from pydantic import BaseModel, Field
 
 
-def _utc_now_iso() -> str:
-    return datetime.now(tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+def _utc_now_iso(now: datetime | None = None) -> str:
+    dt = (now or datetime.now(tz=UTC)).astimezone(UTC)
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 class PublicContact(BaseModel):
@@ -60,9 +61,16 @@ class OutreachFake:
         role_title: str = "Senior Backend Engineer",
         contacts: list[PublicContact] | None = None,
         idempotency_key: str | None = None,
+        now: datetime | None = None,
     ) -> OutreachDraft:
         """Handle API-014 POST /v1/outreach/discover (never auto-sends per BR-007)."""
         self._require_enabled()
+        if not tracked_application_id.strip():
+            raise DomainError(
+                "VALIDATION_ERROR",
+                "tracked_application_id must not be empty",
+                422,
+            )
         if known_application_ids is not None and tracked_application_id not in set(
             known_application_ids
         ):
@@ -79,20 +87,38 @@ class OutreachFake:
                 name="Priya Nair",
                 title=f"Engineering Manager, {company}",
                 profile_url="https://www.linkedin.com/in/priya-nair-example",
-            )
+            ),
+            PublicContact(
+                name="Rohan Kulkarni",
+                title=f"Senior Engineering Manager, {company}",
+                profile_url="https://www.linkedin.com/in/rohan-kulkarni-example",
+            ),
         ]
         selected_contacts = list((contacts if contacts is not None else default_contacts)[:5])
+        if selected_contacts:
+            draft_text = (
+                f"Hi {selected_contacts[0].name}, I recently applied for the {role_title} "
+                f"opening at {company}. "
+                "I bring hands-on experience building reliable backend services and "
+                "high-throughput APIs. "
+                "I would love to connect briefly if your team is hiring for this role. "
+                "Thank you for your time and consideration."
+            )
+        else:
+            draft_text = (
+                f"Hi Hiring Manager, I recently applied for the {role_title} opening at "
+                f"{company}. "
+                "I am excited to contribute my backend engineering experience to your team. "
+                "Please let me know if there is a relevant engineering lead I can connect "
+                "with regarding this role."
+            )
         draft = OutreachDraft(
             id=new_uuid7(),
             tracked_application_id=tracked_application_id,
             contacts=selected_contacts,
-            draft_message=(
-                f"Hi {selected_contacts[0].name if selected_contacts else 'Hiring Manager'}, "
-                f"I recently applied for the {role_title} opening at {company} and wanted to "
-                "share my background in distributed Python systems."
-            ),
+            draft_message=draft_text[:2000],
             sent_manually_at=None,
-            created_at=_utc_now_iso(),
+            created_at=_utc_now_iso(now),
         )
         self._drafts[draft.id] = draft
         if idempotency_key:
@@ -117,6 +143,7 @@ class OutreachFake:
         *,
         draft_message: str | None = None,
         mark_sent_manually: bool = False,
+        now: datetime | None = None,
     ) -> OutreachDraft:
         """Handle API-014 PATCH /v1/outreach/{id} (BR-007 manual-send tracking)."""
         self._require_enabled()
@@ -137,7 +164,7 @@ class OutreachFake:
                 )
             draft.draft_message = cleaned
         if mark_sent_manually:
-            draft.sent_manually_at = _utc_now_iso()
+            draft.sent_manually_at = _utc_now_iso(now)
         return draft.model_copy(deep=True)
 
     def delete_outreach(self, outreach_id: str) -> None:
@@ -155,3 +182,6 @@ class OutreachFake:
         """Clear all outreach drafts (EVT-007)."""
         self._drafts.clear()
         self._idempotency.clear()
+
+
+InMemoryOutreachClient = OutreachFake

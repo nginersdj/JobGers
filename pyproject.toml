@@ -61,6 +61,7 @@ modules = [
   "services.tracker",
   "services.email_sync",
   "services.notification",
+  "services.outreach",
 ]
 ignore_imports = []
 
@@ -74,6 +75,7 @@ source_modules = [
   "services.tracker.domain",
   "services.email_sync.domain",
   "services.notification.domain",
+  "services.outreach.domain",
 ]
 forbidden_modules = [
   "services.profile.application",
@@ -94,6 +96,9 @@ forbidden_modules = [
   "services.notification.application",
   "services.notification.adapters",
   "services.notification.api",
+  "services.outreach.application",
+  "services.outreach.adapters",
+  "services.outreach.api",
   "fastapi",
   "sqlalchemy",
   "httpx",
@@ -109,6 +114,7 @@ source_modules = [
   "services.tracker.application",
   "services.email_sync.application",
   "services.notification.application",
+  "services.outreach.application",
 ]
 forbidden_modules = [
   "services.profile.adapters",
@@ -123,6 +129,8 @@ forbidden_modules = [
   "services.email_sync.api",
   "services.notification.adapters",
   "services.notification.api",
+  "services.outreach.adapters",
+  "services.outreach.api",
   "fastapi",
   "sqlalchemy",
   "httpx",
