@@ -11,7 +11,7 @@ phases_dir: "documents/Phases/jobgers"
 scope_mode: "full" # mvp-only | mvp-plus-next | full
 counts:
   total_phases: 17
-  completed_phases: 10
+  completed_phases: 11
   parallel_waves: 11
   open_questions: 0
 blocking_questions: []
@@ -52,7 +52,7 @@ blocking_questions: []
 | `PH-10` | [10-email-sync.md](./10-email-sync.md) | 6 | `PH-09` | `SVC-005` (`DB-005`, `SM-005/006`, `PORT-003` IMAP/Gmail, `BR-006`/`EC-003`, `API-011/012`, `EVT-003/004/006`) | 20 | `pending` | — | — |
 | `PH-11` | [11-web-shell.md](./11-web-shell.md) | 6 | `PH-03`, `PH-04` | `apps/web-ui` React 19 shell, API client, offline banner, Notifications, Setup Wizard (`JRN-001`), Settings | 22 | `completed` | `2026-12-07` | `local-verified` |
 | `PH-12` | [12-feed-ui.md](./12-feed-ui.md) | 7 | `PH-06`, `PH-11` | `apps/web-ui/src/features/feed` (`JRN-002` Daily Feed, Fetch progress, Approve/Skip/Archive, Sources UI) | 14 | `pending` | — | — |
-| `PH-13` | [13-pack-ui.md](./13-pack-ui.md) | 7 | `PH-08`, `PH-11` | `apps/web-ui/src/features/pack` (`JRN-003` Pack editor, Regenerate/Revert, PDF download, Copy skills, Mark Applied) | 14 | `pending` | — | — |
+| `PH-13` | [13-pack-ui.md](./13-pack-ui.md) | 7 | `PH-08`, `PH-11` | `apps/web-ui/src/features/pack` (`JRN-003` Pack editor, Regenerate/Revert, PDF download, Copy skills, Mark Applied) | 14 | `completed` | `2026-12-07` | `local-verified` |
 | `PH-14` | [14-tracker-ui.md](./14-tracker-ui.md) | 7 | `PH-10`, `PH-11` | `apps/web-ui/src/features/tracker` (`JRN-004` Tracker table, timeline, Check Emails, Ambiguous Drawer, Export) | 14 | `pending` | — | — |
 | `PH-15` | [15-e2e-hardening.md](./15-e2e-hardening.md) | 8 | `PH-12`, `PH-13`, `PH-14` | `FLW-001`–`FLW-004` integration, Playwright E2E + WCAG 2.1 AA, perf/security tests, backup/debug/rollback, runbooks | 20 | `pending` | — | — |
 | `PH-16` | [16-outreach-service.md](./16-outreach-service.md) | 9 | `PH-07`, `PH-09` | *(Next Slice)* `SVC-007` (`DB-007`, `PORT-005`, `INT-006`, `API-014`, `FR-010`, `BR-007`, feature-flagged) | 16 | `pending` | — | — |

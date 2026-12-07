@@ -5,7 +5,7 @@ phase_number: 13
 phase_slug: "13-pack-ui"
 title: "Application Pack Editor, PDF Export & Mark Applied UI (JRN-003)"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 7
 depends_on: ["PH-08", "PH-11"]
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
@@ -26,12 +26,12 @@ forbidden_paths:
   - "services/"
 prd_ids_covered: ["FR-005", "FR-006", "FR-007", "BR-001", "BR-004", "JRN-003", "NFR-004", "EC-001", "EC-005"]
 tech_ids_covered: ["FLW-003", "API-007", "API-008", "API-009"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-07T19:13:00+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Implement the Application Pack Workspace inside `apps/web-ui/src/features/pack/`: generate pack (with manual JD paste prompt on `EC-005`), master-bullet truthfulness mapping indicator (`BR-001`), side-by-side live editor with dirty-state protection, custom-guidance regeneration (≤300 chars) + version revert (`FR-006.AC1`), PDF download + `.tex`/plain-text fallback (`FR-006.AC2`–`AC3`), one-click skills/cover-letter copy, and explicit "Mark as Applied" / "Withdraw / Skip" handoff (`BR-004`, `JRN-003`). Runs in parallel with `PH-12` and `PH-14`.
 
@@ -131,11 +131,11 @@ N/A — TanStack Query + local React editor buffers.
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Create `api.ts` hooks & `zod` schemas for `API-007`, `API-008`, `API-009`.
-- [ ] **T-02:** Implement `PackWorkspacePage.tsx`, `ManualJdModal.tsx`, and `RegenerateBar.tsx`.
-- [ ] **T-03:** Implement `ExportToolbar.tsx`, `ApplyConfirmModal.tsx`, and `index.ts`.
-- [ ] **T-04:** Write Vitest tests in `pack.test.tsx` (`test_FR005_*`, `test_FR006_*`, `test_BR004_*`).
-- [ ] **T-05:** Run all §7.2 verification commands and record evidence in §9.
+- [x] **T-01:** Create `api.ts` hooks & `zod` schemas for `API-007`, `API-008`, `API-009`.
+- [x] **T-02:** Implement `PackWorkspacePage.tsx`, `ManualJdModal.tsx`, and `RegenerateBar.tsx`.
+- [x] **T-03:** Implement `ExportToolbar.tsx`, `ApplyConfirmModal.tsx`, and `index.ts`.
+- [x] **T-04:** Write Vitest tests in `pack.test.tsx` (`test_FR005_*`, `test_FR006_*`, `test_BR004_*`).
+- [x] **T-05:** Run all §7.2 verification commands and record evidence in §9.
 
 ---
 
@@ -155,9 +155,9 @@ pnpm --dir apps/web-ui test -- --run src/features/pack/pack.test.tsx
 ```
 
 ## 7.3 Phase Completion Contract
-- [ ] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
-- [ ] All §7.2 commands exit `0`; zero edits outside `apps/web-ui/src/features/pack/`
-- [ ] Unsaved editor text preserved on every error path
+- [x] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
+- [x] All §7.2 commands exit `0`; zero edits outside `apps/web-ui/src/features/pack/`
+- [x] Unsaved editor text preserved on every error path
 
 ---
 
@@ -166,7 +166,7 @@ pnpm --dir apps/web-ui test -- --run src/features/pack/pack.test.tsx
 1. Run every command in **§7.2** and confirm exit code `0`.
 2. Tick all boxes in **§6** and **§7.3** as `[x]`.
 3. Fill **§9.1 Verification Evidence** with commit hash, test results, and file list.
-4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: pending -->` → `<!-- PHASE_STATUS: completed -->`.
+4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: completed -->` → `<!-- PHASE_STATUS: completed -->`.
 5. Update `documents/Phases/jobgers/00-phase-index.md` (`PH-13` row → `completed` + increment `counts.completed_phases`).
 6. If blocked, set `status: blocked` + `<!-- PHASE_STATUS: blocked -->` here and in `00-phase-index.md`, record the blocker in **§9.2**, and stop.
 
@@ -175,13 +175,24 @@ pnpm --dir apps/web-ui test -- --run src/features/pack/pack.test.tsx
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-07T19:13:00+05:30`
+- **Completed By:** `phase-exec-team`
+- **Git Commit / Diff Ref:** `local-verified`
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, passed/failed counts>`
+  - `pnpm --dir apps/web-ui exec tsc --noEmit` → exit `0`
+  - `pnpm --dir apps/web-ui run lint` → exit `0`
+  - `pnpm --dir apps/web-ui exec depcruise --config .dependency-cruiser.cjs src/features/pack` → exit `0` (20 modules, 41 dependencies cruised, 0 violations)
+  - `pnpm --dir apps/web-ui test -- --run src/features/pack/pack.test.tsx` → exit `0` (5 test files passed, 16 tests passed; `pack.test.tsx` 6/6 passed, 0 skipped)
+  - `python3 .agents/skills/execute-phase/scripts/verify_phase_completion.py "documents/Phases/jobgers/13-pack-ui.md" --mode pre-completion` → exit `0` (`VERDICT: PASS`, 8 files within `owns_paths`, 0 errors)
 - **Files Created / Modified:**
-  - `<list>`
+  - `apps/web-ui/src/features/pack/index.ts`
+  - `apps/web-ui/src/features/pack/api.ts`
+  - `apps/web-ui/src/features/pack/PackWorkspacePage.tsx`
+  - `apps/web-ui/src/features/pack/ManualJdModal.tsx`
+  - `apps/web-ui/src/features/pack/RegenerateBar.tsx`
+  - `apps/web-ui/src/features/pack/ExportToolbar.tsx`
+  - `apps/web-ui/src/features/pack/ApplyConfirmModal.tsx`
+  - `apps/web-ui/src/features/pack/pack.test.tsx`
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
