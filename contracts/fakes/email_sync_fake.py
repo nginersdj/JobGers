@@ -91,13 +91,26 @@ class EmailSyncFake:
     service_name: str = "email-sync-service"
 
     def __init__(self) -> None:
+        self._disconnected_id: str = new_uuid7()
         self._connection: EmailConnection | None = None
         self._events: dict[str, EmailScanEvent] = {}
         self._seen_message_ids: set[str] = set()
 
-    def get_connection(self) -> EmailConnection | None:
-        """Handle API-011 GET /v1/email/connection."""
-        return self._connection.model_copy(deep=True) if self._connection else None
+    def _disconnected_dto(self) -> EmailConnection:
+        return EmailConnection(
+            id=self._disconnected_id,
+            adapter_type="imap",
+            email_address="",
+            imap_host=None,
+            status="Disconnected",
+            last_checked_at=None,
+        )
+
+    def get_connection(self) -> EmailConnection:
+        """Handle API-011 GET /v1/email/connection (returns Disconnected DTO if unconfigured)."""
+        if self._connection is None:
+            return self._disconnected_dto()
+        return self._connection.model_copy(deep=True)
 
     def put_connection(
         self,
@@ -123,23 +136,26 @@ class EmailSyncFake:
         if self._connection is not None:
             self._connection.status = "Expired"
 
-    def delete_connection(self) -> None:
+    def delete_connection(self) -> EmailConnection:
         """Handle API-011 DELETE /v1/email/connection (SM-006 -> Disconnected)."""
         self._connection = None
+        return self._disconnected_dto()
 
     def check_emails(
         self,
         *,
         incoming_messages: list[IncomingEmailInput] | None = None,
+        simulate_auth_error: bool = False,
     ) -> EmailCheckSummary:
         """Handle API-011 POST /v1/email/check enforcing BR-006 and RFC 822 dedup."""
-        if self._connection is None:
+        if self._connection is None or self._connection.status == "Disconnected":
             raise DomainError(
                 "EMAIL_PROVIDER_UNREACHABLE",
                 "No read-only email connection is configured",
                 503,
             )
-        if self._connection.status == "Expired":
+        if simulate_auth_error or self._connection.status == "Expired":
+            self._connection.status = "Expired"
             raise DomainError(
                 "EMAIL_AUTH_EXPIRED",
                 "Email credentials expired; please reconnect in Settings",
@@ -175,8 +191,8 @@ class EmailSyncFake:
             event = EmailScanEvent(
                 id=new_uuid7(),
                 provider_message_id=msg.provider_message_id,
-                sender=msg.sender,
-                subject=msg.subject,
+                sender=msg.sender[:255],
+                subject=msg.subject[:500],
                 received_at=msg.received_at,
                 snippet=msg.snippet[:400],
                 detected_status=msg.detected_status,
@@ -251,3 +267,6 @@ class EmailSyncFake:
         self._connection = None
         self._events.clear()
         self._seen_message_ids.clear()
+
+
+InMemoryEmailSyncClient = EmailSyncFake

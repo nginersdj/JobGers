@@ -1,0 +1,26 @@
+From: =?utf-8?q?Razorpay_Recruiting?= <recruiting@razorpay.com>
+To: candidate@example.com
+Subject: =?UTF-8?B?T2ZmZXIgTGV0dGVyOiBSYXpvcnBheSDigJQgU3RhZmYgRW5naW5lZXIgKOKCuTQ1TCk=?=
+Date: Tue, 21 Apr 2026 10:15:00 +0530
+Message-ID: <mime-offer-001@mail.razorpay.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="boundary-razorpay-offer"
+
+--boundary-razorpay-offer
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Congratulations! We are delighted to extend a formal job offer for the Staff=
+ Engineer position at Razorpay in Bengaluru. Your compensation package inclu=
+des a base salary of =E2=82=B945,00,000 per annum plus joining bonus and eq=
+uity grants. Please review the attached offer letter and benefits summary c=
+arefully, and confirm your acceptance by Friday evening so our onboarding sp=
+ecialist can initiate your background verification, laptop provisioning, an=
+d orientation schedule for next month.
+
+--boundary-razorpay-offer
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Congratulations! We are delighted to extend a formal job offer for the Staff Engineer position at Razorpay.</p></body></html>
+--boundary-razorpay-offer--

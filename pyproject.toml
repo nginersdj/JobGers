@@ -59,6 +59,7 @@ modules = [
   "services.discovery",
   "services.pack",
   "services.tracker",
+  "services.email_sync",
   "services.notification",
 ]
 ignore_imports = []
@@ -71,6 +72,7 @@ source_modules = [
   "services.discovery.domain",
   "services.pack.domain",
   "services.tracker.domain",
+  "services.email_sync.domain",
   "services.notification.domain",
 ]
 forbidden_modules = [
@@ -86,6 +88,9 @@ forbidden_modules = [
   "services.tracker.application",
   "services.tracker.adapters",
   "services.tracker.api",
+  "services.email_sync.application",
+  "services.email_sync.adapters",
+  "services.email_sync.api",
   "services.notification.application",
   "services.notification.adapters",
   "services.notification.api",
@@ -102,6 +107,7 @@ source_modules = [
   "services.discovery.application",
   "services.pack.application",
   "services.tracker.application",
+  "services.email_sync.application",
   "services.notification.application",
 ]
 forbidden_modules = [
@@ -113,6 +119,8 @@ forbidden_modules = [
   "services.pack.api",
   "services.tracker.adapters",
   "services.tracker.api",
+  "services.email_sync.adapters",
+  "services.email_sync.api",
   "services.notification.adapters",
   "services.notification.api",
   "fastapi",
