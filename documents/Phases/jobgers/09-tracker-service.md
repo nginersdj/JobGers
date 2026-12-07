@@ -5,7 +5,7 @@ phase_number: 9
 phase_slug: "09-tracker-service"
 title: "SVC-004 Application Tracker, Spreadsheet Export & Insights API"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 5
 depends_on: ["PH-07"]
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
@@ -15,6 +15,10 @@ estimated_loc: 1700
 owns_paths:
   - "services/tracker/"
   - "contracts/fakes/tracker_fake.py"
+  - "contracts/openapi/svc-004-tracker.yaml"
+  - "pyproject.toml"
+  - "uv.lock"
+  - ".env.example"
 forbidden_paths:
   - "documents/PRD-Non-Tech/"
   - "documents/PRD-Tech/"
@@ -27,12 +31,12 @@ forbidden_paths:
   - "apps/"
 prd_ids_covered: ["FR-007", "FR-011", "BR-004", "MET-004", "NFR-001", "NFR-002", "NFR-006", "EC-003"]
 tech_ids_covered: ["SVC-004", "DB-004", "SM-004", "API-009", "API-010", "EVT-003", "EVT-005", "EVT-007", "PORT-006", "PORT-007", "DEC-022", "DEC-023", "SEC-001", "SEC-005"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-07T17:38:27+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Implement `SVC-004` (`tracker-service`) on `127.0.0.1:8004` with its isolated SQLite WAL + FTS5 database (`DB-004`), `SM-004` status progression & out-of-order email guard, `BR-004` multi-role same-company independence, `API-009` CRUD/timeline, `API-010` `.xlsx`/`.csv` spreadsheet export (`openpyxl 3.1.5`) & Later-slice insights/14-day silent reminders (`FR-011`, `EVT-005`), and `EVT-003`/`EVT-007` consumers. Runs in parallel with `PH-08` (`08-pack-pdf.md`).
 
@@ -42,7 +46,7 @@ evidence_commit: ""
 
 1. **Pre-Start Dependency Gate (Hard Stop):** Before writing any code, inspect `07-pack-core.md` (`PH-07`). Verify BOTH YAML frontmatter `status: completed` AND `<!-- PHASE_STATUS: completed -->`. If `PH-07` is still `pending`, `in_progress`, or `blocked`, **STOP IMMEDIATELY** and report the incomplete dependency.
 2. **Authoritative hierarchy:** Follow `documents/PRD-Tech/jobgers-Tech-PRD.md` (§8.2 `SVC-004`, §9.2 `TrackedApplication`, §9.3 `SM-004`, §11 `API-009`–`API-010`, §17.3 `SVC-004`) verbatim.
-3. **Strict file & boundary discipline:** Create/modify files **ONLY** inside `services/tracker/` and `contracts/fakes/tracker_fake.py`. Never touch `services/pack/` (parallel Wave 5 peer) or any other service.
+3. **Strict file & boundary discipline:** Create/modify files **ONLY** inside `owns_paths` (`services/tracker/`, `contracts/fakes/tracker_fake.py`, and user-approved contract/root config files `contracts/openapi/svc-004-tracker.yaml`, `pyproject.toml`, `uv.lock`, `.env.example`). Never touch `services/pack/` (parallel Wave 5 peer) or any other service.
 4. **Explicit Applied confirmation only (`BR-004`):** Never auto-insert rows from `discovery` or `pack`; rows are created ONLY via explicit `POST /v1/applications`, allowing multiple distinct rows for the same company.
 5. **Stop-on-ambiguity rule:** Set `status: blocked` + `<!-- PHASE_STATUS: blocked -->` and log in §9.2 if blocked.
 
@@ -115,7 +119,7 @@ contracts/fakes/tracker_fake.py      # Updated InMemoryTrackerClient
 ```
 
 ## 4.2 Layering, Dependency & Path Rules
-- **Allowed paths (`owns_paths`):** `services/tracker/`, `contracts/fakes/tracker_fake.py`.
+- **Allowed paths (`owns_paths`):** `services/tracker/`, `contracts/fakes/tracker_fake.py`, `contracts/openapi/svc-004-tracker.yaml`, `pyproject.toml`, `uv.lock`, `.env.example`.
 - **Forbidden paths (`forbidden_paths`):** All other `services/*`, `apps/`, `documents/PRD-*`.
 - **Layering rule:** Enforced by `import-linter`; zero cross-service imports.
 - **Size budget:** ≤ 22 files, ≤ 2,000 LOC.
@@ -152,11 +156,11 @@ contracts/fakes/tracker_fake.py      # Updated InMemoryTrackerClient
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Scaffold `services/tracker/` and write `SPEC.md` + `pyproject.toml`.
-- [ ] **T-02:** Implement `domain/` (`entities.py`, `SM-004`) and `application/use_cases.py` (`UC-009`–`UC-011`).
-- [ ] **T-03:** Implement `adapters/db/` (`DB-004` + FTS5 + Alembic), `spreadsheet_exporter.py` (`.xlsx`/`.csv`), `http_clients.py`, and `api/` routes + `main.py`.
-- [ ] **T-04:** Write unit, integration (including 500-row search `<3s` & `.xlsx`/`.csv` parse), and contract tests (`test_FR007_*`, `test_FR011_*`, `test_BR004_*`) and update `contracts/fakes/tracker_fake.py`.
-- [ ] **T-05:** Run all §7.2 verification commands and record evidence in §9.
+- [x] **T-01:** Scaffold `services/tracker/` and write `SPEC.md` + `pyproject.toml`.
+- [x] **T-02:** Implement `domain/` (`entities.py`, `SM-004`) and `application/use_cases.py` (`UC-009`–`UC-011`).
+- [x] **T-03:** Implement `adapters/db/` (`DB-004` + FTS5 + Alembic), `spreadsheet_exporter.py` (`.xlsx`/`.csv`), `http_clients.py`, and `api/` routes + `main.py`.
+- [x] **T-04:** Write unit, integration (including 500-row search `<3s` & `.xlsx`/`.csv` parse), and contract tests (`test_FR007_*`, `test_FR011_*`, `test_BR004_*`) and update `contracts/fakes/tracker_fake.py`.
+- [x] **T-05:** Run all §7.2 verification commands and record evidence in §9.
 
 ---
 
@@ -186,11 +190,11 @@ uv run pytest services/tracker/tests/ --cov=services/tracker/domain --cov=servic
 ```
 
 ## 7.3 Phase Completion Contract (Tech PRD §17.3 `SVC-004`)
-- [ ] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
-- [ ] `UC-009`–`UC-011`, `FR-007.AC1`–`AC3`, `FR-011.AC1`–`AC2`, `BR-004` (Swiggy example), `SM-004` mapped to passing tests
-- [ ] `API-009`–`API-010` and `EVT-005` match `/contracts` exactly; passes isolation with faked `SVC-002`/`SVC-003`/`SVC-005`
-- [ ] Starts on `127.0.0.1:8004` with own `DB-004` (WAL + FTS5) + Alembic migrations; 500-row search `<3s`
-- [ ] `import-linter`, `ruff`, `pyright` strict pass; coverage ≥ 85%; `SPEC.md` & `tracker_fake.py` updated
+- [x] All subtasks `T-01`..`T-05` in §6 are completed and checked `[x]`
+- [x] `UC-009`–`UC-011`, `FR-007.AC1`–`AC3`, `FR-011.AC1`–`AC2`, `BR-004` (Swiggy example), `SM-004` mapped to passing tests
+- [x] `API-009`–`API-010` and `EVT-005` match `/contracts` exactly; passes isolation with faked `SVC-002`/`SVC-003`/`SVC-005`
+- [x] Starts on `127.0.0.1:8004` with own `DB-004` (WAL + FTS5) + Alembic migrations; 500-row search `<3s`
+- [x] `import-linter`, `ruff`, `pyright` strict pass; coverage ≥ 85%; `SPEC.md` & `tracker_fake.py` updated
 
 ---
 
@@ -199,7 +203,7 @@ uv run pytest services/tracker/tests/ --cov=services/tracker/domain --cov=servic
 1. Run every command in **§7.2** and confirm exit code `0`.
 2. Tick all boxes in **§6** and **§7.3** as `[x]`.
 3. Fill **§9.1 Verification Evidence** with commit hash, test results, coverage %, and file list.
-4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: pending -->` → `<!-- PHASE_STATUS: completed -->`.
+4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: completed -->` → `<!-- PHASE_STATUS: completed -->`.
 5. Update `documents/Phases/jobgers/00-phase-index.md` (`PH-09` row → `completed` + increment `counts.completed_phases`).
 6. If blocked, set `status: blocked` + `<!-- PHASE_STATUS: blocked -->` here and in `00-phase-index.md`, record the blocker in **§9.2**, and stop.
 
@@ -208,14 +212,30 @@ uv run pytest services/tracker/tests/ --cov=services/tracker/domain --cov=servic
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-07T17:38:27+05:30`
+- **Completed By:** `phase-exec-team` (`phase-qc` 12/12 PASS in Round 2 after resolving `[DEV-01]`, `[DEV-02]`, `[TEST-01]`, `[TEST-02]`)
+- **Git Commit / Diff Ref:** `local-verified` (uncommitted in working tree for user review)
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, passed/failed counts, coverage %>`
+  - `python3 .agents/skills/execute-phase/scripts/verify_phase_completion.py "documents/Phases/jobgers/09-tracker-service.md" --mode pre-completion` → `exit 0` (`38` files within `owns_paths`, `0 error(s), 0 warning(s)`, `VERDICT: PASS`)
+  - `uv run --frozen --all-packages ruff format --check services/tracker/ contracts/fakes/tracker_fake.py` → `exit 0` (`31 files already formatted`)
+  - `uv run --frozen --all-packages ruff check services/tracker/ contracts/fakes/tracker_fake.py` → `exit 0` (`All checks passed!`)
+  - `uv run --frozen --all-packages pyright services/tracker/ contracts/fakes/tracker_fake.py` → `exit 0` (`0 errors, 0 warnings, 0 informations`)
+  - `uv run --frozen --all-packages lint-imports` → `exit 0` (`Analyzed 207 files, 856 dependencies. Contracts: 3 kept, 0 broken.`)
+  - `uv run --frozen --all-packages pytest services/tracker/tests/ --cov=services/tracker/domain --cov=services/tracker/application --cov-report=term-missing --cov-fail-under=85 -v` → `exit 0` (`17 passed, 1 warning in 1.59s`; coverage `90.33%`: `domain/entities.py 99%`, `domain/state_machines.py 94%`, `application/config.py 100%`, `application/use_cases.py 85%`)
+  - Full workspace `ruff format --check` / `ruff check` / `pyright` (`tools/ services/ shared/ contracts/`) → `exit 0` (`186 files already formatted`, `All checks passed!`, `0 errors, 0 warnings, 0 informations`)
+  - Full workspace `uv run --frozen --all-packages pytest -q` (with temporary `*_DB_PATH` & `*_BLOB_DIR` overrides) → `exit 0` (`206 passed, 7 warnings in 4.30s`)
+  - `uv run --frozen --all-packages pip-audit` → `exit 0` (`No known vulnerabilities found`)
+  - `uv run --frozen --all-packages python tools/check_licences.py` → `exit 0` (`All installed Python distributions satisfy the Jobgers SPDX licence allow-list.`)
+  - Live `uvicorn services.tracker.main:app --host 127.0.0.1 --port 18004` smoke test → `exit 0` (`/healthz 200`, `/readyz 200`, `/metrics 200`, `/openapi.json 200`)
 - **Files Created / Modified:**
-  - `<list>`
+  - Root & contract updates (user-approved `owns_paths`): `pyproject.toml`, `uv.lock`, `.env.example`, `contracts/openapi/svc-004-tracker.yaml`, `contracts/fakes/tracker_fake.py`
+  - `services/tracker/`: `SPEC.md`, `pyproject.toml`, `__init__.py`, `main.py`, `domain/{__init__.py,entities.py,state_machines.py}`, `ports/{__init__.py,repository.py,external_clients.py}`, `application/{__init__.py,config.py,use_cases.py}`, `adapters/{__init__.py,spreadsheet_exporter.py,http_clients.py}`, `adapters/db/{__init__.py,models.py,repository.py}`, `api/{__init__.py,routes.py,main.py}`, `migrations/{alembic.ini,env.py,script.py.mako,versions/0001_initial_tracker.py}`
+  - `services/tracker/tests/`: `__init__.py`, `unit/{__init__.py,test_tracker_domain.py}`, `integration/{__init__.py,test_tracker_db_and_export.py}`, `contract/{__init__.py,test_tracker_contract.py}`
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
+- **User-Approved Execution Decisions (2026-12-07):**
+  - `owns_paths` extended to cover `contracts/openapi/svc-004-tracker.yaml`, `pyproject.toml` (`services.tracker` in `[tool.importlinter]`), `uv.lock` (`jobgers-tracker`, `openpyxl==3.1.5`), and `.env.example` (`TRACKER_PORT=8004`, `TRACKER_SILENT_DAYS=14`), with full cross-phase `make check` regression verification at completion.
+  - `InsightsResponse` (`API-010`) includes additive optional `silent_applications` array in `contracts/openapi/svc-004-tracker.yaml`, `services/tracker/`, and `contracts/fakes/tracker_fake.py` (`FR-011.AC2`).
+  - `GET /v1/insights` always serves `200 OK` (with `FEATURE_INSIGHTS_ENABLED` configured and `EVT-005` emitted for ≥14-day silent `Applied` rows).
 - **Notes for Downstream Phases:** Unlocks `PH-10` (`10-email-sync.md`) and `PH-16` (`16-outreach-service.md`).

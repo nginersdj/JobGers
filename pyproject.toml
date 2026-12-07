@@ -58,6 +58,7 @@ modules = [
   "services.profile",
   "services.discovery",
   "services.pack",
+  "services.tracker",
   "services.notification",
 ]
 ignore_imports = []
@@ -69,6 +70,7 @@ source_modules = [
   "services.profile.domain",
   "services.discovery.domain",
   "services.pack.domain",
+  "services.tracker.domain",
   "services.notification.domain",
 ]
 forbidden_modules = [
@@ -81,6 +83,9 @@ forbidden_modules = [
   "services.pack.application",
   "services.pack.adapters",
   "services.pack.api",
+  "services.tracker.application",
+  "services.tracker.adapters",
+  "services.tracker.api",
   "services.notification.application",
   "services.notification.adapters",
   "services.notification.api",
@@ -96,6 +101,7 @@ source_modules = [
   "services.profile.application",
   "services.discovery.application",
   "services.pack.application",
+  "services.tracker.application",
   "services.notification.application",
 ]
 forbidden_modules = [
@@ -105,6 +111,8 @@ forbidden_modules = [
   "services.discovery.api",
   "services.pack.adapters",
   "services.pack.api",
+  "services.tracker.adapters",
+  "services.tracker.api",
   "services.notification.adapters",
   "services.notification.api",
   "fastapi",
