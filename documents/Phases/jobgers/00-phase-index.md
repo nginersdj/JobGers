@@ -2,16 +2,16 @@
 doc_type: phase_index
 product_name: "Jobgers"
 version: 0.1
-status: ready-for-execution # draft | needs-input | ready-for-execution | in-progress | completed
+status: completed # draft | needs-input | ready-for-execution | in-progress | completed
 created: 2026-12-03
-updated: 2026-12-07
+updated: 2026-12-09
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
 upstream_non_tech_prd: "documents/PRD-Non-Tech/jobgers-PRD.md"
 phases_dir: "documents/Phases/jobgers"
 scope_mode: "full" # mvp-only | mvp-plus-next | full
 counts:
   total_phases: 17
-  completed_phases: 16
+  completed_phases: 17
   parallel_waves: 11
   open_questions: 0
 blocking_questions: []
@@ -56,7 +56,7 @@ blocking_questions: []
 | `PH-14` | [14-tracker-ui.md](./14-tracker-ui.md) | 7 | `PH-10`, `PH-11` | `apps/web-ui/src/features/tracker` (`JRN-004` Tracker table, timeline, Check Emails, Ambiguous Drawer, Export) | 14 | `completed` | `2026-12-07` | `local-verified` |
 | `PH-15` | [15-e2e-hardening.md](./15-e2e-hardening.md) | 8 | `PH-12`, `PH-13`, `PH-14` | `FLW-001`–`FLW-004` integration, Playwright E2E + WCAG 2.1 AA, perf/security tests, backup/debug/rollback, runbooks | 20 | `completed` | `2026-12-07` | `local-verified` |
 | `PH-16` | [16-outreach-service.md](./16-outreach-service.md) | 9 | `PH-07`, `PH-09` | *(Next Slice)* `SVC-007` (`DB-007`, `PORT-005`, `INT-006`, `API-014`, `FR-010`, `BR-007`, feature-flagged) | 16 | `completed` | `2026-12-07` | `local-verified` |
-| `PH-17` | [17-outreach-ui.md](./17-outreach-ui.md) | 10 | `PH-15`, `PH-16` | *(Next/Later Slice)* `JRN-005` Cold Outreach panel (`FR-010`) + Insights & Follow-Ups UI (`FR-011`) + `FLW-005` E2E | 14 | `pending` | — | — |
+| `PH-17` | [17-outreach-ui.md](./17-outreach-ui.md) | 10 | `PH-15`, `PH-16` | *(Next/Later Slice)* `JRN-005` Cold Outreach panel (`FR-010`) + Insights & Follow-Ups UI (`FR-011`) + `FLW-005` E2E | 14 | `completed` | `2026-12-09` | `local-verified` |
 
 ---
 

@@ -35,7 +35,7 @@ export default defineConfig({
     {
       command: `uv run python "${path.join(__dirname, "e2e_harness.py")}"`,
       cwd: repoRoot,
-      url: "http://127.0.0.1:8006/readyz",
+      url: "http://127.0.0.1:8007/readyz",
       reuseExistingServer: false,
       timeout: 45_000,
       env: {
@@ -52,6 +52,8 @@ export default defineConfig({
       env: {
         ...process.env,
         VITE_JOBGERS_SESSION_TOKEN: "jobgers-local-session",
+        VITE_FEATURE_OUTREACH_ENABLED: "true",
+        VITE_FEATURE_INSIGHTS_ENABLED: "true",
       },
     },
   ],

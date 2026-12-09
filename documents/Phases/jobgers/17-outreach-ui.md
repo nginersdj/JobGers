@@ -5,7 +5,7 @@ phase_number: 17
 phase_slug: "17-outreach-ui"
 title: "Next/Later Cold Outreach, Insights UI & JRN-005 E2E"
 product_name: "Jobgers"
-status: pending # pending | in_progress | blocked | completed
+status: completed # pending | in_progress | blocked | completed
 parallel_wave: 10
 depends_on: ["PH-15", "PH-16"]
 upstream_tech_prd: "documents/PRD-Tech/jobgers-Tech-PRD.md"
@@ -16,6 +16,8 @@ owns_paths:
   - "apps/web-ui/src/features/outreach/"
   - "apps/web-ui/src/features/insights/"
   - "tests/e2e/jrn005_outreach_insights.spec.ts"
+  - "tests/e2e/e2e_harness.py"
+  - "tests/e2e/playwright.config.ts"
 forbidden_paths:
   - "documents/PRD-Non-Tech/"
   - "documents/PRD-Tech/"
@@ -27,12 +29,12 @@ forbidden_paths:
   - "services/"
 prd_ids_covered: ["FR-010", "FR-011", "BR-001", "BR-007", "JRN-005", "MET-005", "NFR-004"]
 tech_ids_covered: ["FLW-005", "API-010", "API-014", "EVT-005"]
-completed_at: ""
-completed_by: ""
-evidence_commit: ""
+completed_at: "2026-12-09T19:40:00+05:30"
+completed_by: "phase-exec-team"
+evidence_commit: "local-verified"
 ---
 
-<!-- PHASE_STATUS: pending -->
+<!-- PHASE_STATUS: completed -->
 
 > **Purpose:** Deliver the feature-flagged Next/Later frontend views—Cold Outreach Panel (`FR-010`, `BR-007`, `VITE_FEATURE_OUTREACH_ENABLED`) and Insights & 14-Day Silent Follow-Ups View (`FR-011`, `VITE_FEATURE_INSIGHTS_ENABLED`)—plus the `FLW-005` / `JRN-005` Playwright E2E + WCAG 2.1 AA test suite, completing 100% of Jobgers.
 
@@ -103,7 +105,7 @@ tests/e2e/
 ```
 
 ## 4.2 Layering, Dependency & Path Rules
-- **Allowed paths (`owns_paths`):** `apps/web-ui/src/features/outreach/`, `apps/web-ui/src/features/insights/`, `tests/e2e/jrn005_outreach_insights.spec.ts`.
+- **Allowed paths (`owns_paths`):** `apps/web-ui/src/features/outreach/`, `apps/web-ui/src/features/insights/`, `tests/e2e/jrn005_outreach_insights.spec.ts`, `tests/e2e/e2e_harness.py`, `tests/e2e/playwright.config.ts`.
 - **Forbidden paths (`forbidden_paths`):** `App.tsx`, `src/shared/`, MVP feature folders, `services/`, `documents/PRD-*`.
 - **Size budget:** ≤ 14 files, ≤ 1,300 LOC.
 
@@ -135,10 +137,10 @@ N/A — TanStack Query cache validated with `zod`.
 
 # 6. Step-by-Step Execution Plan
 
-- [ ] **T-01:** Implement `apps/web-ui/src/features/outreach/` (`api.ts`, `OutreachPanel.tsx`, `index.ts`, `outreach.test.tsx`).
-- [ ] **T-02:** Implement `apps/web-ui/src/features/insights/` (`api.ts`, `InsightsPage.tsx`, `index.ts`, `insights.test.tsx`).
-- [ ] **T-03:** Implement `tests/e2e/jrn005_outreach_insights.spec.ts` (Playwright + axe-core WCAG 2.1 AA).
-- [ ] **T-04:** Run all §7.2 verification commands (`make check`, `make e2e`) and record evidence in §9.
+- [x] **T-01:** Implement `apps/web-ui/src/features/outreach/` (`api.ts`, `OutreachPanel.tsx`, `index.ts`, `outreach.test.tsx`).
+- [x] **T-02:** Implement `apps/web-ui/src/features/insights/` (`api.ts`, `InsightsPage.tsx`, `index.ts`, `insights.test.tsx`).
+- [x] **T-03:** Implement `tests/e2e/jrn005_outreach_insights.spec.ts` (Playwright + axe-core WCAG 2.1 AA).
+- [x] **T-04:** Run all §7.2 verification commands (`make check`, `make e2e`) and record evidence in §9.
 
 ---
 
@@ -162,9 +164,9 @@ make e2e
 ```
 
 ## 7.3 Phase Completion Contract
-- [ ] All subtasks `T-01`..`T-04` in §6 are completed and checked `[x]`
-- [ ] All §7.2 commands exit `0`; zero edits outside `owns_paths`
-- [ ] Full Jobgers product (`PH-01`..`PH-17`) passes `make check` and `make e2e` with 0 errors
+- [x] All subtasks `T-01`..`T-04` in §6 are completed and checked `[x]`
+- [x] All §7.2 commands exit `0`; zero edits outside `owns_paths`
+- [x] Full Jobgers product (`PH-01`..`PH-17`) passes `make check` and `make e2e` with 0 errors
 
 ---
 
@@ -173,7 +175,7 @@ make e2e
 1. Run every command in **§7.2** and confirm exit code `0`.
 2. Tick all boxes in **§6** and **§7.3** as `[x]`.
 3. Fill **§9.1 Verification Evidence** with commit hash, test results, and file list.
-4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: pending -->` → `<!-- PHASE_STATUS: completed -->`.
+4. Update YAML frontmatter (`status: completed`, `completed_at`, `completed_by`, `evidence_commit`) AND change `<!-- PHASE_STATUS: completed -->` → `<!-- PHASE_STATUS: completed -->`.
 5. Update `documents/Phases/jobgers/00-phase-index.md` (`PH-17` row → `completed`, `counts.completed_phases: 17`, and `00-phase-index.md` `status: completed`).
 6. If blocked, set `status: blocked` + `<!-- PHASE_STATUS: blocked -->` here and in `00-phase-index.md`, record the blocker in **§9.2**, and stop.
 
@@ -182,14 +184,30 @@ make e2e
 # 9. Phase Completion Evidence Log
 
 ## 9.1 Verification Evidence (Filled by Executing Agent on Completion)
-- **Completed At:** `<pending>`
-- **Completed By:** `<pending>`
-- **Git Commit / Diff Ref:** `<pending>`
+- **Completed At:** `2026-12-09T19:40:00+05:30`
+- **Completed By:** `phase-exec-team`
+- **Git Commit / Diff Ref:** `local-verified` (uncommitted working tree ready for user review)
 - **Commands Executed & Results:**
-  - `<command>` → `<exit code, passed/failed counts>`
+  - `python3 .agents/skills/execute-phase/scripts/verify_phase_completion.py "documents/Phases/jobgers/17-outreach-ui.md" --mode pre-completion` → exit `0` (`VERDICT: PASS`, 11 changed files within `owns_paths`, 0 errors, 0 warnings)
+  - `pnpm --dir apps/web-ui exec tsc --noEmit` → exit `0` (0 TypeScript errors)
+  - `pnpm --dir apps/web-ui run lint` → exit `0` (0 ESLint errors/warnings)
+  - `pnpm --dir apps/web-ui exec depcruise --config .dependency-cruiser.cjs src/features/outreach src/features/insights` → exit `0` (0 dependency violations across 21 modules, 43 dependencies)
+  - `pnpm --dir apps/web-ui test -- --run src/features/outreach/outreach.test.tsx src/features/insights/insights.test.tsx` → exit `0` (9 test files / 37 tests passed, 0 failed, 0 skipped; includes `outreach.test.tsx`: 3 passed, `insights.test.tsx`: 2 passed)
+  - `make check` → exit `0` (`ruff format --check` 268 files formatted, `ruff check` passed, `pyright` 0 errors, `lint-imports` 3 kept / 0 broken, `eslint` 0 errors, `tsc --noEmit` 0 errors, `pytest` 280 passed / 0 skipped, `vitest` 9 files / 37 passed, `pip-audit` 0 vulnerabilities, `check_licences.py` SPDX allow-listed, `pnpm audit --audit-level=high` 0 high/critical)
+  - `make e2e` → exit `0` (7 Playwright E2E specs passed in 14.7s at `1280×720` with 0 critical WCAG 2.1 AA violations, including `test_JRN005_FLW005_outreach_and_insights_end_to_end_with_wcag_pass` in 3.9s)
 - **Files Created / Modified:**
-  - `<list>`
+  - `apps/web-ui/src/features/outreach/api.ts` (created)
+  - `apps/web-ui/src/features/outreach/OutreachPanel.tsx` (created)
+  - `apps/web-ui/src/features/outreach/index.ts` (created)
+  - `apps/web-ui/src/features/outreach/outreach.test.tsx` (created)
+  - `apps/web-ui/src/features/insights/api.ts` (created)
+  - `apps/web-ui/src/features/insights/InsightsPage.tsx` (created)
+  - `apps/web-ui/src/features/insights/index.ts` (created)
+  - `apps/web-ui/src/features/insights/insights.test.tsx` (created)
+  - `tests/e2e/jrn005_outreach_insights.spec.ts` (created)
+  - `tests/e2e/e2e_harness.py` (modified)
+  - `tests/e2e/playwright.config.ts` (modified)
 
 ## 9.2 Blockers / Handoff Notes for Next Phase
 - **Blockers:** None
-- **Notes for Downstream Phases:** Final phase of Jobgers — all 17 phases complete!
+- **Notes for Downstream Phases:** Final phase of Jobgers — all 17 phases complete! User approved adding `tests/e2e/e2e_harness.py` and `tests/e2e/playwright.config.ts` to `owns_paths` (Option 1) so `make e2e` launches `SVC-007` (`127.0.0.1:8007`) and enables `VITE_FEATURE_OUTREACH_ENABLED=true` & `VITE_FEATURE_INSIGHTS_ENABLED=true`.

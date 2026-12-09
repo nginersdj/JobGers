@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local E2E test harness launching all 6 MVP Jobgers services on 127.0.0.1:8001-8006.
+"""Local E2E test harness launching all 7 Jobgers services on 127.0.0.1:8001-8007.
 
 Runs strictly with fake external providers (`AI_PROVIDER=fake`,
 `DISCOVERY_SOURCE_MODE=fake`, `EMAIL_ADAPTER=fake`) and an isolated temp data
@@ -32,7 +32,12 @@ def _configure_env(data_dir: Path, session_secret: str) -> None:
     os.environ["AI_PROVIDER"] = "fake"
     os.environ["DISCOVERY_SOURCE_MODE"] = "fake"
     os.environ["EMAIL_ADAPTER"] = "fake"
+    os.environ["OUTREACH_CONTACT_PROVIDER"] = "fake"
+    os.environ["FEATURE_OUTREACH_ENABLED"] = "true"
+    os.environ["FEATURE_INSIGHTS_ENABLED"] = "true"
     os.environ["TECTONIC_BIN_PATH"] = os.environ.get("TECTONIC_BIN_PATH", "tectonic")
+    os.environ["PROFILE_SERVICE_URL"] = "http://127.0.0.1:8001"
+    os.environ["TRACKER_SERVICE_URL"] = "http://127.0.0.1:8004"
     os.environ["PROFILE_DB_PATH"] = str(data_dir / "profile" / "service.db")
     os.environ["PROFILE_BLOB_DIR"] = str(data_dir / "blobs" / "profile")
     os.environ["DISCOVERY_DB_PATH"] = str(data_dir / "discovery" / "service.db")
@@ -41,6 +46,7 @@ def _configure_env(data_dir: Path, session_secret: str) -> None:
     os.environ["TRACKER_DB_PATH"] = str(data_dir / "tracker" / "service.db")
     os.environ["EMAIL_SYNC_DB_PATH"] = str(data_dir / "email-sync" / "service.db")
     os.environ["NOTIFICATION_DB_PATH"] = str(data_dir / "notification" / "service.db")
+    os.environ["OUTREACH_DB_PATH"] = str(data_dir / "outreach" / "service.db")
     os.environ["PEER_CLEAR_URLS"] = ",".join(
         [
             "discovery-service=http://127.0.0.1:8002/internal/events",
@@ -48,6 +54,7 @@ def _configure_env(data_dir: Path, session_secret: str) -> None:
             "tracker-service=http://127.0.0.1:8004/internal/events",
             "email-sync-service=http://127.0.0.1:8005/internal/events",
             "notification-service=http://127.0.0.1:8006/internal/events",
+            "outreach-service=http://127.0.0.1:8007/internal/events",
         ]
     )
 
@@ -59,6 +66,7 @@ def _build_apps() -> list[tuple[str, int, Any]]:
 
     from services.discovery.main import create_app as create_discovery_app
     from services.notification.main import create_app as create_notification_app
+    from services.outreach.main import create_app as create_outreach_app
     from services.pack.main import create_app as create_pack_app
     from services.profile.main import create_app as create_profile_app
     from services.tracker.main import create_app as create_tracker_app
@@ -96,6 +104,7 @@ def _build_apps() -> list[tuple[str, int, Any]]:
         ("tracker", 8004, create_tracker_app()),
         ("email-sync", 8005, create_email_app(email_reader=fake_inbox)),
         ("notification", 8006, create_notification_app()),
+        ("outreach", 8007, create_outreach_app()),
     ]
 
 
