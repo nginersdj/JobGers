@@ -38,6 +38,7 @@ SERVICE_PORTS: dict[str, int] = {
     "tracker": 8004,
     "email-sync": 8005,
     "notification": 8006,
+    "outreach": 8007,
 }
 
 

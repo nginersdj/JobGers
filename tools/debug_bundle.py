@@ -33,6 +33,7 @@ DEFAULT_SERVICE_URLS: dict[str, str] = {
     "tracker-service": "http://127.0.0.1:8004",
     "email-sync-service": "http://127.0.0.1:8005",
     "notification-service": "http://127.0.0.1:8006",
+    "outreach-service": "http://127.0.0.1:8007",
 }
 
 REDACTED = "[REDACTED]"

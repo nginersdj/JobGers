@@ -26,7 +26,13 @@ x-service-common: &service-common
 services:
   web-ui:
     <<: *service-common
-    build: { context: ../apps/web-ui, dockerfile: Dockerfile }
+    build:
+      context: ../apps/web-ui
+      dockerfile: Dockerfile
+      args:
+        VITE_FEATURE_OUTREACH_ENABLED: "${VITE_FEATURE_OUTREACH_ENABLED:-false}"
+        VITE_FEATURE_INSIGHTS_ENABLED: "${VITE_FEATURE_INSIGHTS_ENABLED:-false}"
+        VITE_JOBGERS_SESSION_TOKEN: "${JOBGERS_SESSION_SECRET:-jobgers-local-session}"
     ports: ["127.0.0.1:${WEB_UI_PORT:-3000}:3000"]
     environment:
       - PROFILE_SERVICE_URL=http://profile-service:8001
@@ -48,7 +54,7 @@ services:
         limits: { cpus: "0.25", memory: 128M }
     healthcheck:
       <<: *healthcheck-timing
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1 || exit 1"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 
   profile-service:
     <<: *service-common
@@ -62,6 +68,7 @@ services:
       - SERVICE_PORT=8001
       - PROFILE_DB_PATH=/data/profile/service.db
       - PROFILE_BLOB_DIR=/data/blobs/profile
+      - PEER_CLEAR_URLS=${PEER_CLEAR_URLS:-discovery-service=http://discovery-service:8002/internal/events,pack-service=http://pack-service:8003/internal/events,tracker-service=http://tracker-service:8004/internal/events,email-sync-service=http://email-sync-service:8005/internal/events,notification-service=http://notification-service:8006/internal/events}
     volumes:
       - "${JOBGERS_DATA_DIR:-./data}/profile:/data/profile"
       - "${JOBGERS_DATA_DIR:-./data}/blobs/profile:/data/blobs/profile"

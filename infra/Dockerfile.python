@@ -23,6 +23,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY shared ./shared
 COPY contracts ./contracts
+COPY prompts ./prompts
 COPY services/${SERVICE_NAME} ./services/${SERVICE_NAME}
 
 RUN uv sync --frozen --no-dev --package "jobgers-${SERVICE_NAME}"
@@ -31,4 +32,4 @@ USER jobgers
 
 EXPOSE ${SERVICE_PORT}
 
-CMD ["sh", "-c", "uv run --no-sync uvicorn services.${SERVICE_NAME}.main:app --host 0.0.0.0 --port ${SERVICE_PORT} --workers 1"]
+CMD ["sh", "-c", "MODULE_NAME=$(printf '%s' \"${SERVICE_NAME}\" | tr '-' '_'); exec uv run --no-sync uvicorn \"services.${MODULE_NAME}.main:app\" --host 0.0.0.0 --port \"${SERVICE_PORT}\" --workers 1"]

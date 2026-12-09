@@ -27,8 +27,8 @@ RUN apt-get update \
         libssl3 \
     && rm -rf /var/lib/apt/lists/* \
     && case "${TARGETARCH}" in \
-        amd64) TECTONIC_ARCH="x86_64-unknown-linux-gnu" ;; \
-        arm64) TECTONIC_ARCH="aarch64-unknown-linux-gnu" ;; \
+        amd64) TECTONIC_ARCH="x86_64-unknown-linux-musl" ;; \
+        arm64) TECTONIC_ARCH="aarch64-unknown-linux-musl" ;; \
         *) echo "Unsupported architecture: ${TARGETARCH}" && exit 1 ;; \
        esac \
     && curl -fsSL "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC_VERSION}/tectonic-${TECTONIC_VERSION}-${TECTONIC_ARCH}.tar.gz" \
@@ -49,6 +49,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY shared ./shared
 COPY contracts ./contracts
+COPY prompts ./prompts
 COPY services/${SERVICE_NAME} ./services/${SERVICE_NAME}
 
 RUN uv sync --frozen --no-dev --package "jobgers-${SERVICE_NAME}"
